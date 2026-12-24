@@ -10,7 +10,7 @@
 :root {
   color-scheme: light;
 
-  --mist:       rgba(253, 250, 242, 0.62);  /* light haze inside the blur */
+  --mist:       rgba(253, 250, 242, 0.5);   /* light haze inside the blur */
   --glow:       rgba(253, 250, 242, 0.85);  /* soft halo behind letters */
   --veil:       transparent;                /* tint over the sharp painting */
   --ink:        #1d3527;                    /* the big name: deep garden green */
@@ -58,9 +58,12 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+/* The painting's sky, for any strip of screen the painting doesn't reach
+   (behind a phone's status bar or toolbar, or when the page bounces). */
+html { background: #b2c2b8; }
+
 body {
   margin: 0;
-  background: #8d9a72;                      /* garden green while the image loads */
   color: var(--text);
   font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
   font-size: 19px;
@@ -76,20 +79,27 @@ body {
 
 .painting {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;                           /* the full screen, also under a phone's toolbars */
   z-index: -2;
+  background-color: #8d9a72;                /* garden green while the image loads */
   background-image:
     linear-gradient(var(--veil), var(--veil)),
-    url("images/garden-small.jpg");
+    url("images/garden.jpg");
   background-size: cover;
   background-position: 50% 0;               /* keep the sky at the top for the name */
 }
 
-@media (min-width: 56rem) {
+/* Phones held upright only ever see the middle of the painting: they get a
+   sharp, tall crop of just that part (from the 4096px original). */
+@media (max-width: 56rem) and (orientation: portrait) {
   .painting {
     background-image:
       linear-gradient(var(--veil), var(--veil)),
-      url("images/garden.jpg");
+      url("images/garden-phone.jpg");
   }
 }
 
@@ -112,7 +122,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: clip;                         /* the soft blur reaches past the screen edge on phones */
-  padding-top: clamp(1rem, 7vh, 4.5rem);
+  padding-top: max(clamp(1rem, 7vh, 4.5rem), calc(env(safe-area-inset-top, 0px) + 0.75rem));
   text-shadow: 0 0 10px var(--glow), 0 0 2px var(--glow);
 }
 
@@ -159,7 +169,7 @@ body {
 /* Copyright + painting credit, small, at the very bottom. */
 .credits {
   margin-top: auto;
-  padding: 3rem clamp(1rem, 2.5vw, 1.75rem) 0.9rem;
+  padding: 3rem clamp(1rem, 2.5vw, 1.75rem) calc(0.9rem + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -222,7 +232,7 @@ a:focus-visible {
    the painting has the screen until a tab is opened. */
 body[data-view="home"] .panel::before {
   inset: -30% -22%;
-  background: rgba(253, 250, 242, 0.4);
+  background: rgba(253, 250, 242, 0.3);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -254,7 +264,7 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
   /* A lighter veil on small screens, so more of the painting comes through
      while the words stay readable (they also have a soft glow). */
   .panel::before {
-    background: rgba(253, 250, 242, 0.5);
+    background: rgba(253, 250, 242, 0.38);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
   }
@@ -538,7 +548,7 @@ body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
   body.map-blend .travels__hint { display: none; }
   body.map-blend .map-card.is-trip.is-docked { max-height: 46%; }
   /* A short header (name and tabs only) so the map gets most of the screen. */
-  body.map-blend[data-view="travels"] .page { padding-top: 0.5rem; }
+  body.map-blend[data-view="travels"] .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   body.map-blend[data-view="travels"] .panel { padding-top: 0.75rem; }
   body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
   body.map-blend[data-view="travels"] .tagline { display: none; }
@@ -550,7 +560,7 @@ body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
     --fade-x: 0.9rem;
     --fade-y: 1.25rem;
     min-height: 0;
-    background: rgba(253, 250, 242, 0.32);
+    background: rgba(253, 250, 242, 0.24);
     -webkit-backdrop-filter: blur(9px);
     backdrop-filter: blur(9px);
   }
