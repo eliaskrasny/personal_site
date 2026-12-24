@@ -38,6 +38,22 @@
    Base
    -------------------------------------------------------------------------- */
 
+/* EB Garamond (SIL Open Font License), served from this site's fonts/ folder. */
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/eb-garamond.woff2") format("woff2");
+}
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/eb-garamond-italic.woff2") format("woff2");
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -46,8 +62,8 @@ body {
   margin: 0;
   background: #8d9a72;                      /* garden green while the image loads */
   color: var(--text);
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
-  font-size: 17px;
+  font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+  font-size: 19px;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
 }
@@ -165,7 +181,7 @@ body {
    Typography
    -------------------------------------------------------------------------- */
 
-h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.2; }
+h1, h2, h3 { margin: 0; font-weight: 500; line-height: 1.2; }
 
 p { margin: 0 0 1rem; }
 p:last-child { margin-bottom: 0; }
@@ -191,11 +207,9 @@ a:focus-visible {
 }
 
 .name {
-  font-size: clamp(3rem, 9vw, 5.5rem);
-  font-style: italic;
-  font-weight: 700;
+  font-size: clamp(2.75rem, 8vw, 5rem);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.015em;
   color: var(--ink);
   margin-bottom: 1rem;
 }
@@ -217,8 +231,7 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
 .tagline {
   margin: 0;
   max-width: 30rem;
-  font-size: 1.125rem;
-  font-style: italic;
+  font-size: 1.1rem;
   color: var(--text-muted);
 }
 
@@ -231,14 +244,13 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
   border-bottom: 1px solid var(--rule);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.4rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  gap: 0.25rem 1.5rem;
+  font-size: 1.1rem;
+  text-transform: lowercase;
 }
 /* Phones: keep the tabs on one line and the credits to one small pill. */
 @media (max-width: 30rem) {
-  .tabs { gap: 0.25rem 0.8rem; letter-spacing: 0.05em; }
+  .tabs { gap: 0.25rem 1.1rem; }
   /* A lighter veil on small screens, so more of the painting comes through
      while the words stay readable (they also have a soft glow). */
   .panel::before {
@@ -292,12 +304,11 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
 section { margin-top: 1.9rem; }
 .view > section:first-child { margin-top: 1.6rem; }
 
-/* Small-caps labels instead of big headings. */
+/* Quiet lowercase labels instead of big headings. */
 .section-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font-size: 1.05rem;
+  font-weight: 400;
+  text-transform: lowercase;
   color: var(--text-faint);
   margin-bottom: 0.55rem;
 }
@@ -374,10 +385,8 @@ section { margin-top: 1.9rem; }
 .list-group { margin-bottom: 1.75rem; }
 .list-group:last-child { margin-bottom: 0; }
 .list-group h3 {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--text-muted);
   margin-bottom: 0.55rem;
 }
@@ -796,12 +805,10 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
   cursor: pointer;
 }
 .map-card__close:hover { color: var(--text); }
-.map-card__place { font-size: 1.15rem; font-style: italic; color: var(--ink); margin: 0 1.5rem 0.15rem 0; }
+.map-card__place { font-size: 1.3rem; color: var(--ink); margin: 0 1.5rem 0.15rem 0; }
 .map-card__meta {
   margin: 0 0 0.5rem;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.9rem;
   color: var(--text-faint);
 }
 .map-card__note { margin: 0; font-size: 0.9375rem; line-height: 1.5; }
