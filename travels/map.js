@@ -24,7 +24,9 @@
   });
   var tripInfo = (window.TRIPS || []).filter(function (t) { return t && t.id; });
 
-  /* One color per day of a trip, taken from the painting. */
+  /* Each trip's own color (trips.js can set one), and one color per day
+     of a trip once it's open, all taken from the painting. */
+  var TRIP_COLORS = ["#22507a", "#86386b", "#2f5a3c", "#9a5a1f"];
   var DAY_COLORS = ["#b3352b", "#d9852b", "#3f7d4f", "#3d6fa5", "#8a5a9e", "#b8892a"];
 
   /* Country names in the map data are formal; accept everyday ones too. */
@@ -120,6 +122,7 @@
       var ride = rides[info.id];
       if (!ride || !ride.days || !ride.days.length) return;
       var t = { info: info, listIndex: listIndex, days: [], km: 0, climb: 0,
+                color: info.color || TRIP_COLORS[trips.length % TRIP_COLORS.length],
                 box: { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity } };
       ride.days.forEach(function (d, n) {
         var day = { n: n, info: (info.days || [])[n] || {}, color: DAY_COLORS[n % DAY_COLORS.length],
@@ -203,7 +206,7 @@
       return s + parts.join(" ");
     }
     trips.forEach(function (t, ti) {
-      t.g = svgEl("g", { "class": "trip", "data-t": ti }, routeLayer);
+      t.g = svgEl("g", { "class": "trip", "data-t": ti, style: "--trip:" + t.color }, routeLayer);
       t.days.forEach(function (day) {
         var d = lineD(day);
         day.halo = svgEl("path", { "class": "route__halo", d: d }, t.g);
@@ -276,11 +279,17 @@
     trips.forEach(function (t, ti) {
       var g = svgEl("g", {
         "class": "pin pin--trip", tabindex: "0", role: "button",
-        "aria-label": (t.info.title || "Bike trip") + ", bike trip", "data-t": ti
+        "aria-label": (t.info.title || "Bike trip") + ", bike trip", "data-t": ti,
+        style: "--trip:" + t.color
       }, pinLayer);
-      svgEl("circle", { "class": "pin__halo", r: 12 }, g);
-      svgEl("circle", { "class": "pin__dot", r: 7 }, g);
-      svgEl("circle", { "class": "pin__wheel", r: 3 }, g);
+      svgEl("circle", { "class": "pin__halo", r: 15 }, g);
+      svgEl("circle", { "class": "pin__dot", r: 11 }, g);
+      /* A little bicycle. */
+      svgEl("circle", { "class": "pin__bike", cx: -4.4, cy: 2, r: 3.1 }, g);
+      svgEl("circle", { "class": "pin__bike", cx: 4.4, cy: 2, r: 3.1 }, g);
+      svgEl("path", { "class": "pin__bike",
+        d: "M-4.4 2H0L-1.6-3.1H2.7L0 2M-4.4 2L-1.6-3.1M2.7-3.1L4.4 2M2.7-3.1L2.2-4.6H3.8M-2.7-3.6H-0.6" }, g);
+      svgEl("title", {}, g).textContent = (t.info.title || "Bike trip") + " bike trip";
       g.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectTrip(ti); }
       });
@@ -396,7 +405,7 @@
     /* Trips that start near each other would hide each other's marker at
        far zooms: line those up side by side instead. */
     function spreadTripMarkers(k) {
-      var gapPx = 22, done = [];
+      var gapPx = 28, done = [];
       trips.forEach(function (t) {
         if (done.indexOf(t) !== -1) return;
         var group = trips.filter(function (u) {
@@ -429,26 +438,35 @@
       setView({ cx: before[0] + (view.cx - before[0]) * f, cy: before[1] + (view.cy - before[1]) * f, w: w });
     }
 
+    /* Where the map starts (and where "Show everything" goes back to): the
+       whole world on a wide screen; on a narrow one, where the whole world
+       would be a thin strip, zoomed in so the pins fill the screen. */
     function fitAll() {
+      if (cw >= 640) return { cx: W / 2, cy: H / 2, w: maxW() };
       var xs = pins.map(function (p) { return p.x; }).concat(trips.map(function (t) { return t.mx; }));
       var ys = pins.map(function (p) { return p.y; }).concat(trips.map(function (t) { return t.my; }));
       if (!xs.length) return { cx: W / 2, cy: H / 2, w: W };
       var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
       var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-      var w = Math.max((x1 - x0) * 1.5, (y1 - y0) * 1.7 / aspect(), W / 9);
+      var w = Math.max((x1 - x0) * 1.15, (y1 - y0) * 1.3 / aspect(), W / 9);
       return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: w };
     }
 
-    /* Fit a box into the part of the map the card isn't covering. */
-    function fitBox(b, padLeft, padBottom) {
-      var availW = Math.max(80, cw - padLeft - 70), availH = Math.max(80, ch - padBottom - 70);
+    /* How far in from the map's sides the buttons and cards sit (more on
+       the blended map, whose edges fade into the painting). */
+    function edge() {
+      return Math.max(10, cw - (controls.offsetLeft + controls.offsetWidth));
+    }
+
+    /* Fit a box into the part of the map between the given margins (px). */
+    function fitBox(b, padL, padR, padT, padB) {
+      var availW = Math.max(80, cw - padL - padR), availH = Math.max(80, ch - padT - padB);
       var bw = Math.max(b.x1 - b.x0, 1e-3), bh = Math.max(b.y1 - b.y0, 1e-3);
-      var unitsPerPx = Math.max(bw / availW, bh / availH);
-      var w = unitsPerPx * cw;
+      var upp = Math.max(bw / availW, bh / availH);
       return {
-        cx: (b.x0 + b.x1) / 2 - (padLeft / 2) * unitsPerPx,
-        cy: (b.y0 + b.y1) / 2 + (padBottom / 2) * unitsPerPx,
-        w: w
+        cx: (b.x0 + b.x1) / 2 - ((padL - padR) / 2) * upp,
+        cy: (b.y0 + b.y1) / 2 - ((padT - padB) / 2) * upp,
+        w: upp * cw
       };
     }
 
@@ -566,8 +584,11 @@
     }
 
     function fitTrip(box) {
-      var wide = cw >= 640;
-      return fitBox(box, wide ? card.offsetWidth + 20 : 0, wide ? 0 : card.offsetHeight + 16);
+      var side = edge() + 30, top = controls.offsetTop + 24;
+      if (cw >= 640) return fitBox(box, card.offsetLeft + card.offsetWidth + 30, side, top, top);
+      /* Narrow screens: above the docked card, and clear of the zoom buttons. */
+      var right = cw - controls.offsetLeft + 12;
+      return fitBox(box, right, right, top, ch - card.offsetTop + 16);
     }
 
     function selectTrip(ti) {
@@ -690,7 +711,7 @@
       card.classList.remove("is-docked");
       var s = toScreen(pins[active].x, pins[active].y);
       var bw = card.offsetWidth, bh = card.offsetHeight;
-      var left = Math.min(cw - bw - 10, Math.max(10, s[0] - bw / 2));
+      var left = Math.min(cw - bw - edge(), Math.max(edge(), s[0] - bw / 2));
       var top = s[1] - bh - 20;
       if (top < 10) top = s[1] + 20;
       card.style.left = left + "px";

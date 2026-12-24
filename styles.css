@@ -200,6 +200,20 @@ a:focus-visible {
   margin-bottom: 1rem;
 }
 
+/* The name links home (the page with no tab open). */
+.name__link { color: inherit; text-decoration: none; }
+.name__link:hover { text-decoration: none; }
+
+/* The home page: just the name, the tabs and a lighter, smaller blur, so
+   the painting has the screen until a tab is opened. */
+body[data-view="home"] .panel::before {
+  inset: -30% -22%;
+  background: rgba(253, 250, 242, 0.4);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding-top: 0; }
+
 .tagline {
   margin: 0;
   max-width: 30rem;
@@ -222,8 +236,19 @@ a:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.09em;
 }
+/* Phones: keep the tabs on one line and the credits to one small pill. */
 @media (max-width: 30rem) {
-  .tabs { gap: 0.25rem 1rem; letter-spacing: 0.06em; }
+  .tabs { gap: 0.25rem 0.8rem; letter-spacing: 0.05em; }
+  /* A lighter veil on small screens, so more of the painting comes through
+     while the words stay readable (they also have a soft glow). */
+  .panel::before {
+    background: rgba(253, 250, 242, 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .tabs__more,
+  .credits__more,
+  .credits__copy { display: none; }
 }
 .tabs a {
   color: var(--text-muted);
@@ -489,52 +514,89 @@ body[data-view="travels"] { --col: 62rem; }
   mix-blend-mode: multiply;
 }
 
-/* The careers video under "Now": a still with a play button, then the player. */
-.video { margin: 1.1rem 0 0; }
-.video__frame {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 0.9rem;
-  overflow: hidden;
-  background: #1d1b14;
-  box-shadow: 0 10px 30px rgba(30, 26, 12, 0.22);
-  text-shadow: none;
+/* --------------------------------------------------------------------------
+   Blended map: on while <body class="map-blend"> (index.html). The map fills
+   the rest of the screen, edge to edge, with no sea: the painting shows
+   through, softly blurred, and the map fades out at its edges. Take the
+   class off to go back to the framed map above.
+   -------------------------------------------------------------------------- */
+
+/* Fit the Travels page to the screen instead of scrolling. */
+body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
+@media (max-width: 40rem) {
+  /* On phones: drop the how-to line and keep trip cards short, so the
+     map keeps as much of the screen as it can. */
+  body.map-blend .travels__hint { display: none; }
+  body.map-blend .map-card.is-trip.is-docked { max-height: 46%; }
+  /* A short header (name and tabs only) so the map gets most of the screen. */
+  body.map-blend[data-view="travels"] .page { padding-top: 0.5rem; }
+  body.map-blend[data-view="travels"] .panel { padding-top: 0.75rem; }
+  body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
+  body.map-blend[data-view="travels"] .tagline { display: none; }
+  body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
+  body.map-blend[data-view="travels"] .panel::before { top: -4rem; height: 14rem; }
+  /* On a small screen the flowers behind the sea are busy: calm them more,
+     and keep the side fades narrow so the coasts aren't lost in them. */
+  body.map-blend .map {
+    --fade-x: 0.9rem;
+    --fade-y: 1.25rem;
+    min-height: 0;
+    background: rgba(253, 250, 242, 0.32);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+  }
+  body.map-blend .map__grat { stroke-opacity: 0.1; }
 }
-.video__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.video__play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4.25rem;
-  height: 4.25rem;
-  margin: -2.125rem 0 0 -2.125rem;
-  border-radius: 50%;
-  background: rgba(253, 250, 242, 0.92);
-  box-shadow: 0 6px 20px rgba(30, 26, 12, 0.35);
+body.map-blend[data-view="travels"] .panel,
+body.map-blend[data-view="travels"] main,
+body.map-blend[data-view="travels"] #travels,
+body.map-blend[data-view="travels"] #travels > section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
-.video__play::after {                        /* the triangle */
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  margin: -0.75rem 0 0 -0.45rem;
-  border-style: solid;
-  border-width: 0.75rem 0 0.75rem 1.25rem;
-  border-color: transparent transparent transparent var(--ink);
+body.map-blend[data-view="travels"] .panel { padding-bottom: 0; }
+body.map-blend[data-view="travels"] .words__foot,
+body.map-blend[data-view="travels"] #travels-title { display: none; }   /* the tab already says Travels */
+body.map-blend[data-view="travels"] .credits { padding-top: 0.4rem; }
+/* Keep the soft light behind the name and tabs only, not over the map. */
+body.map-blend[data-view="travels"] .panel::before { top: -7rem; bottom: auto; height: 30rem; }
+
+body.map-blend .map {
+  --fade-x: min(7vw, 5rem);
+  --fade-y: 2.25rem;
+  --edge: max(calc(var(--fade-x) + 0.6rem), calc(50vw - 31rem));
+  flex: 1;
+  min-height: 20rem;
+  aspect-ratio: auto;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0;
+  box-shadow: none;
+  background: rgba(253, 250, 242, 0.14);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-x), #000 calc(100% - var(--fade-x)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-y), #000 calc(100% - var(--fade-y)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-x), #000 calc(100% - var(--fade-x)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-y), #000 calc(100% - var(--fade-y)), transparent);
+  mask-composite: intersect;
 }
-a.video__frame:hover .video__play, a.video__frame:focus-visible .video__play { background: #fff; transform: scale(1.06); }
-a.video__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.video figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .video__play { transition: transform 150ms ease, background-color 150ms ease; }
-}
+body.map-blend .map::after { display: none; }
+body.map-blend .map__sea { fill: transparent; }
+body.map-blend .map__grat { stroke-opacity: 0.16; }
+body.map-blend .map__edge { display: none; }
+body.map-blend .map__land path { fill-opacity: 0.9; }
+body.map-blend .map__visited path { fill-opacity: 0.92; }
+body.map-blend .map__controls { top: calc(var(--fade-y) + 0.4rem); right: var(--edge); }
+body.map-blend .map-card.is-side { top: calc(var(--fade-y) + 0.4rem); left: var(--edge); max-height: calc(100% - 2 * var(--fade-y) - 0.8rem); }
+body.map-blend .map-card.is-docked { left: var(--edge); right: var(--edge); bottom: calc(var(--fade-y) + 0.2rem); }
+body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -614,9 +676,15 @@ a.video__frame:focus-visible { outline: 2px solid var(--accent); outline-offset:
 
 /* Bike trips: green markers with a wheel; the routes themselves are drawn
    as a cream-edged line, one painting color per day when a trip is open. */
-.pin--trip .pin__halo { fill: var(--ink); }
-.pin--trip .pin__dot { fill: #2f5a3c; }
-.pin--trip .pin__wheel { fill: none; stroke: #fdf8ec; stroke-width: 1.4; }
+.pin--trip .pin__halo { fill: var(--trip); }
+.pin--trip .pin__dot { fill: var(--trip); stroke-width: 1.75; }
+.pin--trip .pin__bike {
+  fill: none;
+  stroke: #fdf8ec;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .pin--trip.is-active { display: none; }
 .map__pins.is-close .pin--trip { display: none; }
 
@@ -627,7 +695,7 @@ a.video__frame:focus-visible { outline: 2px solid var(--accent); outline-offset:
   vector-effect: non-scaling-stroke;
 }
 .route__halo { stroke: #fdf8ec; stroke-width: 4.5; stroke-opacity: 0.8; }
-.route__line { stroke: var(--ink); stroke-width: 2.2; }
+.route__line { stroke: var(--trip, var(--ink)); stroke-width: 2.4; }
 .route__hit { stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
 .map__routes.has-active .trip:not(.is-active) { opacity: 0.35; }
 .trip.is-active .route__halo { stroke-width: 6; stroke-opacity: 0.95; }

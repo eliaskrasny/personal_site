@@ -39,7 +39,9 @@
 
 </head>
 
-<body>
+<!-- "map-blend" makes the Travels map fill the screen and fade into the
+     painting. Delete the class (leave <body>) to go back to the framed map. -->
+<body class="map-blend">
   <!-- The painting, fixed behind everything. The words sit on a lightly
        blurred, rounded panel in the middle of it. -->
   <div class="painting" aria-hidden="true"></div>
@@ -48,7 +50,7 @@
     <div class="col panel">
 
       <header class="intro">
-        <h1 class="name">Elias Krasny</h1>
+        <h1 class="name"><a href="./" class="name__link" data-home>Elias Krasny</a></h1>
         <p class="tagline">Student at the University of Virginia studying Systems Engineering
             and working on AI safety.</p>
       </header>
@@ -56,7 +58,7 @@
       <!-- Section tabs. Each href points at a view id in <main> below.
            With JavaScript off these are plain in-page anchors. -->
       <nav class="tabs" aria-label="Sections">
-        <a href="#home">About &amp; now</a>
+        <a href="#about">About<span class="tabs__more"> &amp; now</span></a>
         <a href="#experience">Experiences</a>
         <a href="#interests">Interests</a>
         <a href="#travels">Travels</a>
@@ -66,11 +68,13 @@
       </nav>
 
       <!-- The views. The script shows one at a time and syncs it with the URL
-           hash; without the script they're all shown, stacked. -->
+           hash. With no hash (the home page) none is shown, so the painting
+           gets the screen; the name links back there. Without the script
+           they're all shown, stacked. -->
       <main>
 
-        <!-- ============================== HOME ============================== -->
-        <div class="view" id="home" role="region" aria-label="About and now" tabindex="-1">
+        <!-- ============================== ABOUT ============================= -->
+        <div class="view" id="about" role="region" aria-label="About and now" tabindex="-1">
 
           <section aria-labelledby="about-title">
             <h2 class="section-title" id="about-title">About</h2>
@@ -80,17 +84,7 @@
           <section aria-labelledby="now-title">
             <h2 class="section-title" id="now-title">Now</h2>
             <p>Right now I'm leading the <a href="https://vaisi.org/">Virginia AI Security Initiative</a> and am a fellow at <a href="https://pathfinder.kairos-project.org/">Pathfinder</a>.</p>
-            <p>I just got back from a semester abroad in Barcelona, where I helped organize <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a>. This past fall I was also a research fellow at <a href="https://sparai.org/">SPAR</a> on the <a href="https://aisaidsimply.com/">AI Said Simply</a> team, where I helped make career resources for AI safety and this video on AI safety careers:</p>
-            <!-- Shows a still until clicked, then plays from YouTube (nothing loads from
-                 YouTube before that). Without JavaScript it's a plain link. -->
-            <figure class="video">
-              <a class="video__frame" href="https://www.youtube.com/watch?v=-95jMiZiDB0" data-youtube="-95jMiZiDB0">
-                <img src="images/careers-video.jpg" alt="" width="960" height="540" loading="lazy">
-                <span class="video__play" aria-hidden="true"></span>
-                <span class="visually-hidden">Play the video: </span>
-              </a>
-              <figcaption><cite>So you want to save humanity from AI? 8 ways how</cite> &middot; AI Said Simply</figcaption>
-            </figure>
+            <p>I just got back from a semester abroad in Barcelona, where I helped organize <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a>. This past fall I was also a research fellow at <a href="https://sparai.org/">SPAR</a> on the <a href="https://aisaidsimply.com/">AI Said Simply</a> team, where I helped make AI safety resources, including <a href="https://www.youtube.com/watch?v=-95jMiZiDB0">this video</a> on AI safety careers.</p>
           </section>
 
         </div>
@@ -156,6 +150,8 @@
               <li>Collecting records</li>
               <li><a class="go" href="#travels">Traveling <span class="go__arrow" aria-hidden="true">&rarr;</span></a></li>
               <li>The Minute Cryptic</li>
+              <li>TV</li>
+              <li>Trying new food</li>
             </ul>
 
             <!-- Lists that open with a click (native <details>, no script). -->
@@ -183,7 +179,7 @@
 
           <section aria-labelledby="travels-title">
             <h2 class="section-title" id="travels-title">Travels</h2>
-            <p class="travels__hint">Drag to look around, scroll or pinch to zoom, and tap a pin or one of the green bike trips.</p>
+            <p class="travels__hint">Drag to look around, scroll or pinch to zoom, and tap a pin or a bike.</p>
 
             <div class="map" data-map>
               <p class="map__msg map__msg--loading">Loading the map&hellip;</p>
@@ -251,8 +247,8 @@
     </div>
 
     <footer class="credits">
-      <span>&copy; 2026 Elias Krasny</span>
-      <span class="credit">Claude Monet, <cite>The Artist&rsquo;s Garden in Argenteuil</cite>, 1873 &middot; National Gallery of Art</span>
+      <span class="credits__copy">&copy; 2026 Elias Krasny</span>
+      <span class="credit">Claude Monet, <cite>The Artist&rsquo;s Garden in Argenteuil</cite>, 1873<span class="credits__more"> &middot; National Gallery of Art</span></span>
     </footer>
   </div>
 
@@ -268,7 +264,7 @@
       var ids = views.map(function (v) { return v.id; });
       var baseTitle = document.title;
       var titles = {
-        home: baseTitle,
+        about: "About — " + baseTitle,
         experience: "Experiences — " + baseTitle,
         interests: "Interests — " + baseTitle,
         travels: "Travels — " + baseTitle,
@@ -277,9 +273,11 @@
 
       body.classList.add("js-tabs");
 
+      /* The view named in the URL, or "" for the home page. */
       function wanted() {
         var h = (location.hash || "").slice(1);
-        return ids.indexOf(h) !== -1 ? h : ids[0];
+        if (h === "home") h = "about";             // old links
+        return ids.indexOf(h) !== -1 ? h : "";
       }
 
       function render(id, moveFocus) {
@@ -291,9 +289,9 @@
           else { t.removeAttribute("aria-current"); }
         });
         document.title = titles[id] || baseTitle;
-        body.setAttribute("data-view", id);
+        body.setAttribute("data-view", id || "home");
         document.dispatchEvent(new CustomEvent("viewchange", { detail: id }));
-        if (moveFocus) {
+        if (moveFocus && id) {
           /* Move focus into the new view for keyboard/screen-reader users,
              but don't scroll the page — keep the reader where they were. */
           var active = document.getElementById(id);
@@ -304,6 +302,15 @@
       /* Any in-page link to a view (the tabs, and "Traveling" under Interests)
          switches views without making the page jump down to it. */
       document.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        /* The name: back to the home page. */
+        var home = e.target.closest && e.target.closest("a[data-home]");
+        if (home) {
+          e.preventDefault();
+          if (wanted()) history.pushState(null, "", location.pathname + location.search);
+          render("", false);
+          return;
+        }
         var a = e.target.closest && e.target.closest('a[href^="#"]');
         if (!a) return;
         var id = a.hash.slice(1);
@@ -325,22 +332,6 @@
         window.addEventListener("load", function () { window.scrollTo(0, 0); });
       }
     })();
-  </script>
-
-  <script>
-    /* Swap the video still for the YouTube player when it's clicked. */
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest("a[data-youtube]");
-      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      var f = document.createElement("iframe");
-      f.src = "https://www.youtube-nocookie.com/embed/" + a.getAttribute("data-youtube") + "?autoplay=1&rel=0";
-      f.title = a.parentNode.querySelector("cite").textContent;
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.className = "video__frame";
-      a.parentNode.replaceChild(f, a);
-    });
   </script>
 
   <script src="travels/places.js"></script>
