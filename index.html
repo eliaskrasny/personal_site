@@ -10,8 +10,7 @@
   <link rel="canonical" href="https://eliaskrasny.com/">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#e9dfc6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ece3cb">
 
   <!-- Social preview. -->
   <meta property="og:type" content="website">
@@ -38,34 +37,21 @@
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- Apply the saved theme before first paint so there's no flash. -->
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.setAttribute("data-theme", t);
-        }
-      } catch (e) {}
-    })();
-  </script>
 </head>
 
 <body>
-  <div class="wrap">
+  <!-- The painting, fixed behind everything. The words sit on a lightly
+       blurred, rounded panel in the middle of it. -->
+  <div class="painting" aria-hidden="true"></div>
 
-    <header>
-      <h1 class="name">Elias Krasny</h1>
-      <!-- TODO: one or two plain sentences. No slogans. -->
-      <p class="tagline">Student at the University of Virginia studying Systems Engineering
-        and working on AI safety.</p>
+  <div class="page">
+    <div class="col panel">
 
-      <!-- Add a line + a "·" separator for any others later. -->
-      <nav class="links" aria-label="Elsewhere">
-        <a href="https://www.linkedin.com/in/elias-krasny/">LinkedIn</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <span class="email">eliaskrasny [at] gmail [dot] com</span>
-      </nav>
+      <header class="intro">
+        <h1 class="name">Elias Krasny</h1>
+        <p class="tagline">Student at the University of Virginia studying Systems Engineering
+            and working on AI safety.</p>
+      </header>
 
       <!-- Section tabs. Each href points at a view id in <main> below.
            With JavaScript off these are plain in-page anchors. -->
@@ -73,151 +59,201 @@
         <a href="#home">About &amp; now</a>
         <a href="#experience">Experiences</a>
         <a href="#interests">Interests</a>
+        <a href="#travels">Travels</a>
         <!-- Hidden for now — restore this line and the matching <template> below to bring back the Reading & podcasts tab.
         <a href="#reading">Reading &amp; podcasts</a>
         -->
       </nav>
-    </header>
 
-    <!-- Three views. The script shows one at a time and syncs it with the URL
-         hash; without the script all three are shown, stacked. -->
-    <main>
+      <!-- The views. The script shows one at a time and syncs it with the URL
+           hash; without the script they're all shown, stacked. -->
+      <main>
 
-      <!-- ============================== HOME ============================== -->
-      <div class="view" id="home" role="region" aria-label="About and now" tabindex="-1">
+        <!-- ============================== HOME ============================== -->
+        <div class="view" id="home" role="region" aria-label="About and now" tabindex="-1">
 
-        <section aria-labelledby="about-title">
-          <h2 class="section-title" id="about-title">About</h2>
-          <!-- TODO: two or three plain lines, your own words. Keep it short. -->
-          <p>I'm an undergraduate at the University of Virginia studying Systems Engineering and working on AI safety.</p>
-        </section>
+          <section aria-labelledby="about-title">
+            <h2 class="section-title" id="about-title">About</h2>
+            <p>I'm an undergraduate at the University of Virginia studying Systems Engineering and working on AI safety.</p>
+          </section>
 
-        <section aria-labelledby="now-title">
-          <h2 class="section-title" id="now-title">Now</h2>
-          <!-- TODO: what actually has your attention right now. Swap the date. -->
-          <p>Right now on an exchange semester in Barcelona, Spain. While here I'll be helping as a volunteer organizer for <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a>. I am also a researcher at <a href="https://sparai.org/">SPAR</a> working on AI safety comms through the project <a href="https://www.aisafetysaidsimply.com/">AI Safety Said Simply</a>. Back home, I'm the forecasting lead and an exec member at <a href="https://vaisi.org/">Virginia AI Security Initiative</a>, and I'm trying to stay as involved as I can from Barcelona.</p>
-          <p>While abroad I am also trying to travel Europe as much as I possibly can!</p>
-        </section>
+          <section aria-labelledby="now-title">
+            <h2 class="section-title" id="now-title">Now</h2>
+            <p>Right now I'm leading the <a href="https://vaisi.org/">Virginia AI Security Initiative</a> and am a fellow at <a href="https://pathfinder.kairos-project.org/">Pathfinder</a>.</p>
+            <p>I just got back from a semester abroad in Barcelona, where I helped organize <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a>. This past fall I was also a research fellow at <a href="https://sparai.org/">SPAR</a> on the <a href="https://aisaidsimply.com/">AI Said Simply</a> team, where I helped make career resources for AI safety and this video on AI safety careers:</p>
+            <!-- Shows a still until clicked, then plays from YouTube (nothing loads from
+                 YouTube before that). Without JavaScript it's a plain link. -->
+            <figure class="video">
+              <a class="video__frame" href="https://www.youtube.com/watch?v=-95jMiZiDB0" data-youtube="-95jMiZiDB0">
+                <img src="images/careers-video.jpg" alt="" width="960" height="540" loading="lazy">
+                <span class="video__play" aria-hidden="true"></span>
+                <span class="visually-hidden">Play the video: </span>
+              </a>
+              <figcaption><cite>So you want to save humanity from AI? 8 ways how</cite> &middot; AI Said Simply</figcaption>
+            </figure>
+          </section>
 
-      </div>
+        </div>
 
-      <!-- ============================ EXPERIENCES ======================== -->
-      <div class="view" id="experience" role="region" aria-label="Experiences" tabindex="-1">
+        <!-- ============================ EXPERIENCES ======================== -->
+        <div class="view" id="experience" role="region" aria-label="Experiences" tabindex="-1">
 
-        <section aria-labelledby="experiences-title">
-          <h2 class="section-title" id="experiences-title">Experiences</h2>
+          <section aria-labelledby="experiences-title">
+            <h2 class="section-title" id="experiences-title">Experiences</h2>
 
-          <!-- TODO: keep it to "Role @ Organization", newest first. No dates,
-               no descriptions. The organization name is the link. -->
-          <ul class="simple-list">
-            <li>Research Fellow <span class="dim">@ <a href="https://sparai.org/">SPAR Research</a></span></li>
-            <li>Forecasting Lead and Organizer <span class="dim">@ <a href="https://vaisi.org/">Virginia AI Security Initiative</a></span></li>
-            <li>Volunteer Organizer <span class="dim">@ <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a></span></li>
-            <li>AI Governance Fellowship <span class="dim">@ <a href="https://vaisi.org/">Virginia AI Security Initiative</a></span></li>
-            <li>Process Engineering Intern <span class="dim">@ <a href="https://www.kongsbergautomotive.com/company/">Kongsberg Automotive</a></span></li>
-            <li>Director of Outreach, Consulting Project Lead <span class="dim">@ <a href="https://www.bapsatuva.org/">BAPS (Become A Problem-Solver)</a></span></li>
-          </ul>
-        </section>
-
-      </div>
-
-      <!-- ============================== INTERESTS ======================= -->
-      <div class="view" id="interests" role="region" aria-label="Interests" tabindex="-1">
-
-        <section aria-labelledby="interests-title">
-          <h2 class="section-title" id="interests-title">Interests</h2>
-
-          <!-- Plain rows, except: Photography links out, and Music / Movies
-               expand via native <details>. -->
-          <ul class="interests">
-            <li><a href="https://www.instagram.com/eliaskrasnyphoto/">Photography</a></li>
-
-            <li>
-              <details class="drop">
-                <summary>I listen to a lot of music — <span class="drop__more">click drop down for some artists</span></summary>
-                <!-- TODO: your artists, comma-separated. Add as many as you like. -->
-                <p class="drop__body">Alex G, Mac Demarco, Elliot Smith, The Cure, Wilco, Big Thief, The Beatles, Fog Lake, The Velvet Underground, Dean Blunt, Labi Sifre, The Smiths</p>
-              </details>
-            </li>
-
-            <li>
-              <details class="drop">
-                <summary>I watch a lot of movies — <span class="drop__more">click drop down for some I like</span></summary>
-                <!-- TODO: films you'd recommend, comma-separated. -->
-                <p class="drop__body">Sound of Metal, Parasite, The Perks of Being a Wallflower, The Royal Tenenbaums, 2001: A Space Odyssey, Inglourious Basterds, La Haine, The Grand Budapest Hotel</p>
-              </details>
-            </li>
-
-            <li>Running and cycling</li>
-            <li>The Tour de France</li>
-
-            <li>
-              <details class="drop">
-                <summary>Concerts — <span class="drop__more">click drop down for some artists I've seen</span></summary>
-                <!-- TODO: artists you've seen live, comma-separated. -->
-                <p class="drop__body">Mac Demarco, The Roots, Steve Lacy, Big Thief (x2), Bob Dylan, Wilco, Mt. Joy, Alex G, Thee Sinseers, Tyler the Creator, Willie Nelson, Jordana</p>
-              </details>
-            </li>
-
-            <li>Collecting records</li>
-            <li>Traveling</li>
-            <li>The Minute Cryptic</li>
-          </ul>
-        </section>
-
-      </div>
-
-      <!-- ========================= READING & PODCASTS =================== -->
-      <!-- HIDDEN FOR NOW. To bring this section back:
-           1. remove this <template> and its closing </template> below
-           2. un-comment the "#reading" link in <nav class="tabs"> above -->
-      <template>
-      <div class="view" id="reading" role="region" aria-label="Reading and podcasts" tabindex="-1">
-
-        <section aria-labelledby="reading-title">
-          <h2 class="section-title" id="reading-title">Reading &amp; podcasts</h2>
-
-          <!-- TODO: real titles + real URLs. "<span class='by'>— Author</span>"
-               is optional per row. -->
-          <div class="list-group">
-            <h3>Reading</h3>
-            <ul class="simple-list">
-              <li><a href="https://www.effectivealtruism.org/doing-good-better">Doing Good Better</a> <span class="by">— William MacAskill</span></li>
-              <li><a href="https://manonkempermann.eu/comms-in-ai-safety.html">AI Safety Is Dropping the Ball on Communications</a> <span class="by">— Manon Kempermann</span></li>
-              <li><a href="https://intelligence.org/2024/05/29/miri-2024-communications-strategy/">MIRI 2024 Communications Strategy</a> <span class="by">— MIRI</span></li>
-              <li><a href="https://ai-2027.com/">AI 2027</a> <span class="by">— AI Futures Project</span></li>
-              <li><a href="https://ai-2040.com/">AI 2040: Plan A</a> <span class="by">— AI Futures Project</span></li>
-              <li><a href="https://nanransohoff.substack.com/p/the-third-wave-of-american-philanthropy">The Third Wave of American Philanthropy</a> <span class="by">— Nan Ransohoff</span></li>
-              <li><a href="https://forum.effectivealtruism.org/posts/nvDJoGRzzycm2Bomv/why-ai-safety-is-losing-the-communications-war">Why AI Safety is Losing the Communications War</a></li>
-              <li><a href="https://www.lesswrong.com/posts/5mcDjo5gjn3Leahhu/the-game-is-set-for-a-targeted-memetic-attack-on-the-ai">The Game is Set for a Targeted Memetic Attack on the AI Safety Community</a> <span class="by">— keltan</span></li>
-              <li><a href="https://www.lesswrong.com/posts/5CfBDiQNg9upfipWk/only-law-can-prevent-extinction">Only Law Can Prevent Extinction</a> <span class="by">— Eliezer Yudkowsky</span></li>
-              <li><a href="https://counterfactual.blog/p/how-to-actually-spend-billions-on">How to Actually Spend Billions on AI Safety</a> <span class="by">— Sophie Kim</span></li>
-              <li><a href="https://www.lesswrong.com/posts/BFrRJYgpBvziuuJLs/if-anyone-builds-it-everyone-dies-one-year-closer">If Anyone Builds It, Everyone Dies: One Year Closer</a> <span class="by">— Eliezer Yudkowsky, Nate Soares, and Duncan Sabien</span></li>
+            <!-- "Role @ Organization", current roles first. The organization name is
+                 the link. Current roles get <span class="now-tag">Present</span>.
+                 Earlier roles at the same place go in the small list underneath. -->
+            <ul class="xp">
+              <li class="xp__item is-current">
+                <div class="xp__head">
+                  <span>Co-President <span class="dim">@ <a href="https://vaisi.org/">Virginia AI Security Initiative</a></span></span>
+                  <span class="now-tag">Present</span>
+                </div>
+                <ul class="xp__earlier" aria-label="Earlier roles there">
+                  <li>Forecasting Lead</li>
+                  <li>AI Governance Fellow</li>
+                </ul>
+              </li>
+              <li class="xp__item is-current">
+                <div class="xp__head">
+                  <span>Fellow <span class="dim">@ <a href="https://pathfinder.kairos-project.org/">Pathfinder Fellowship</a></span></span>
+                  <span class="now-tag">Present</span>
+                </div>
+              </li>
+              <li class="xp__item">
+                <div class="xp__head"><span>Research Fellow <span class="dim">@ <a href="https://sparai.org/">SPAR Research</a></span></span></div>
+              </li>
+              <li class="xp__item">
+                <div class="xp__head"><span>Co-Organizer <span class="dim">@ <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a></span></span></div>
+              </li>
+              <li class="xp__item">
+                <div class="xp__head"><span>Process Engineering Intern <span class="dim">@ <a href="https://www.kongsbergautomotive.com/company/">Kongsberg Automotive</a></span></span></div>
+              </li>
+              <li class="xp__item">
+                <div class="xp__head"><span>Director of Outreach <span class="dim">@ <a href="https://www.bapsatuva.org/">BAPS (Become A Problem-Solver)</a></span></span></div>
+                <ul class="xp__earlier" aria-label="Earlier roles there">
+                  <li>Consulting Project Lead</li>
+                </ul>
+              </li>
             </ul>
-          </div>
+          </section>
 
-          <div class="list-group">
-            <h3>Podcasts</h3>
-            <ul class="simple-list">
-              <li><a href="https://open.spotify.com/episode/2HtTyyjJ0kaIEYe4EKZjse">AI 2027's author returns with a plan to change the ending</a> <span class="by">— 80,000 Hours</span></li>
-              <li><a href="https://open.spotify.com/episode/46v99t11LvOW05YZL6ldzE">What the hell happened with AGI timelines in 2026?</a> <span class="by">— 80,000 Hours</span></li>
-              <li><a href="https://open.spotify.com/episode/6rNmtkdYZ4TgaZOG2WqOnx">How AI could create the world's biggest problems</a> <span class="by">— 80,000 Hours</span></li>
-              <li><a href="https://open.spotify.com/episode/5xZnb1A1a7HGLiDuPGXQOj">Inside the OpenAI agent swarm that hacked Hugging Face</a> <span class="by">— Dwarkesh Podcast</span></li>
-              <li><a href="https://open.spotify.com/episode/4TdEXIVDv9AxT30DGG0KR1">What happens once AI can automate AI research?</a> <span class="by">— Dwarkesh Podcast</span></li>
+        </div>
+
+        <!-- ============================== INTERESTS ======================= -->
+        <div class="view" id="interests" role="region" aria-label="Interests" tabindex="-1">
+
+          <section aria-labelledby="interests-title">
+            <h2 class="section-title" id="interests-title">Interests</h2>
+
+            <!-- Short interests run together on one line. A small arrow marks the
+                 ones that go somewhere (↗ leaves the site, → opens a tab here). -->
+            <ul class="likes">
+              <li><a class="go" href="https://www.instagram.com/eliaskrasnyphoto/">Photography <span class="go__arrow" aria-hidden="true">&nearr;</span></a></li>
+              <li>Running and cycling</li>
+              <li>The Tour de France</li>
+              <li>Collecting records</li>
+              <li><a class="go" href="#travels">Traveling <span class="go__arrow" aria-hidden="true">&rarr;</span></a></li>
+              <li>The Minute Cryptic</li>
             </ul>
-          </div>
-        </section>
 
-      </div>
-      </template>
+            <!-- Lists that open with a click (native <details>, no script). -->
+            <div class="faves">
+              <details class="fave">
+                <summary>Music I listen to <span class="fave__icon" aria-hidden="true"></span></summary>
+                <p class="fave__list">Alex G, Mac Demarco, Elliot Smith, The Cure, Wilco, Big Thief, The Beatles, Fog Lake, The Velvet Underground, Dean Blunt, Labi Sifre, The Smiths</p>
+              </details>
+              <details class="fave">
+                <summary>Movies I like <span class="fave__icon" aria-hidden="true"></span></summary>
+                <p class="fave__list">Sound of Metal, Parasite, The Perks of Being a Wallflower, The Royal Tenenbaums, 2001: A Space Odyssey, Inglourious Basterds, La Haine, The Grand Budapest Hotel</p>
+              </details>
+              <details class="fave">
+                <summary>Concerts I've been to <span class="fave__icon" aria-hidden="true"></span></summary>
+                <p class="fave__list">Mac Demarco, The Roots, Steve Lacy, Big Thief (x2), Bob Dylan, Wilco, Mt. Joy, Alex G, Thee Sinseers, Tyler the Creator, Willie Nelson, Jordana, Robert Lester Folsom</p>
+              </details>
+            </div>
+          </section>
 
-    </main>
+        </div>
 
-    <footer class="site-footer">
+        <!-- ============================== TRAVELS ========================= -->
+        <!-- Places live in travels/places.js; photos go in images/travels/. -->
+        <div class="view" id="travels" role="region" aria-label="Travels" tabindex="-1">
+
+          <section aria-labelledby="travels-title">
+            <h2 class="section-title" id="travels-title">Travels</h2>
+            <p class="travels__hint">Drag to look around, scroll or pinch to zoom, and tap a pin or one of the green bike trips.</p>
+
+            <div class="map" data-map>
+              <p class="map__msg map__msg--loading">Loading the map&hellip;</p>
+              <p class="map__msg map__msg--error">The map couldn't load.</p>
+              <noscript><p class="map__msg">The map needs JavaScript.</p></noscript>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- ========================= READING & PODCASTS =================== -->
+        <!-- HIDDEN FOR NOW. To bring this section back:
+             1. remove this <template> and its closing </template> below
+             2. un-comment the "#reading" link in <nav class="tabs"> above -->
+        <template>
+        <div class="view" id="reading" role="region" aria-label="Reading and podcasts" tabindex="-1">
+
+          <section aria-labelledby="reading-title">
+            <h2 class="section-title" id="reading-title">Reading &amp; podcasts</h2>
+
+            <!-- TODO: real titles + real URLs. "<span class='by'>— Author</span>"
+                 is optional per row. -->
+            <div class="list-group">
+              <h3>Reading</h3>
+              <ul class="simple-list">
+                <li><a href="https://www.effectivealtruism.org/doing-good-better">Doing Good Better</a> <span class="by">— William MacAskill</span></li>
+                <li><a href="https://manonkempermann.eu/comms-in-ai-safety.html">AI Safety Is Dropping the Ball on Communications</a> <span class="by">— Manon Kempermann</span></li>
+                <li><a href="https://intelligence.org/2024/05/29/miri-2024-communications-strategy/">MIRI 2024 Communications Strategy</a> <span class="by">— MIRI</span></li>
+                <li><a href="https://ai-2027.com/">AI 2027</a> <span class="by">— AI Futures Project</span></li>
+                <li><a href="https://ai-2040.com/">AI 2040: Plan A</a> <span class="by">— AI Futures Project</span></li>
+                <li><a href="https://nanransohoff.substack.com/p/the-third-wave-of-american-philanthropy">The Third Wave of American Philanthropy</a> <span class="by">— Nan Ransohoff</span></li>
+                <li><a href="https://forum.effectivealtruism.org/posts/nvDJoGRzzycm2Bomv/why-ai-safety-is-losing-the-communications-war">Why AI Safety is Losing the Communications War</a></li>
+                <li><a href="https://www.lesswrong.com/posts/5mcDjo5gjn3Leahhu/the-game-is-set-for-a-targeted-memetic-attack-on-the-ai">The Game is Set for a Targeted Memetic Attack on the AI Safety Community</a> <span class="by">— keltan</span></li>
+                <li><a href="https://www.lesswrong.com/posts/5CfBDiQNg9upfipWk/only-law-can-prevent-extinction">Only Law Can Prevent Extinction</a> <span class="by">— Eliezer Yudkowsky</span></li>
+                <li><a href="https://counterfactual.blog/p/how-to-actually-spend-billions-on">How to Actually Spend Billions on AI Safety</a> <span class="by">— Sophie Kim</span></li>
+                <li><a href="https://www.lesswrong.com/posts/BFrRJYgpBvziuuJLs/if-anyone-builds-it-everyone-dies-one-year-closer">If Anyone Builds It, Everyone Dies: One Year Closer</a> <span class="by">— Eliezer Yudkowsky, Nate Soares, and Duncan Sabien</span></li>
+              </ul>
+            </div>
+
+            <div class="list-group">
+              <h3>Podcasts</h3>
+              <ul class="simple-list">
+                <li><a href="https://open.spotify.com/episode/2HtTyyjJ0kaIEYe4EKZjse">AI 2027's author returns with a plan to change the ending</a> <span class="by">— 80,000 Hours</span></li>
+                <li><a href="https://open.spotify.com/episode/46v99t11LvOW05YZL6ldzE">What the hell happened with AGI timelines in 2026?</a> <span class="by">— 80,000 Hours</span></li>
+                <li><a href="https://open.spotify.com/episode/6rNmtkdYZ4TgaZOG2WqOnx">How AI could create the world's biggest problems</a> <span class="by">— 80,000 Hours</span></li>
+                <li><a href="https://open.spotify.com/episode/5xZnb1A1a7HGLiDuPGXQOj">Inside the OpenAI agent swarm that hacked Hugging Face</a> <span class="by">— Dwarkesh Podcast</span></li>
+                <li><a href="https://open.spotify.com/episode/4TdEXIVDv9AxT30DGG0KR1">What happens once AI can automate AI research?</a> <span class="by">— Dwarkesh Podcast</span></li>
+              </ul>
+            </div>
+          </section>
+
+        </div>
+        </template>
+
+      </main>
+
+      <footer class="words__foot">
+        <nav class="links" aria-label="Elsewhere">
+          <a href="https://www.linkedin.com/in/elias-krasny/">LinkedIn</a>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="email">eliaskrasny [at] gmail [dot] com</span>
+        </nav>
+      </footer>
+
+    </div>
+
+    <footer class="credits">
       <span>&copy; 2026 Elias Krasny</span>
-      <button type="button" class="theme-toggle" data-theme-toggle>Dark</button>
+      <span class="credit">Claude Monet, <cite>The Artist&rsquo;s Garden in Argenteuil</cite>, 1873 &middot; National Gallery of Art</span>
     </footer>
-
   </div>
 
   <script>
@@ -235,6 +271,7 @@
         home: baseTitle,
         experience: "Experiences — " + baseTitle,
         interests: "Interests — " + baseTitle,
+        travels: "Travels — " + baseTitle,
         reading: "Reading & podcasts — " + baseTitle
       };
 
@@ -254,6 +291,8 @@
           else { t.removeAttribute("aria-current"); }
         });
         document.title = titles[id] || baseTitle;
+        body.setAttribute("data-view", id);
+        document.dispatchEvent(new CustomEvent("viewchange", { detail: id }));
         if (moveFocus) {
           /* Move focus into the new view for keyboard/screen-reader users,
              but don't scroll the page — keep the reader where they were. */
@@ -262,50 +301,50 @@
         }
       }
 
-      tabs.forEach(function (t) {
-        t.addEventListener("click", function (e) {
-          var id = t.hash.slice(1);
-          if (ids.indexOf(id) === -1) return;
-          e.preventDefault();
-          if (wanted() === id) { render(id, true); return; }
-          location.hash = id; /* fires hashchange -> render */
-        });
+      /* Any in-page link to a view (the tabs, and "Traveling" under Interests)
+         switches views without making the page jump down to it. */
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]');
+        if (!a) return;
+        var id = a.hash.slice(1);
+        if (ids.indexOf(id) === -1) return;
+        e.preventDefault();
+        if (wanted() !== id) history.pushState(null, "", "#" + id);
+        render(id, true);
       });
 
       window.addEventListener("hashchange", function () { render(wanted(), true); });
+      window.addEventListener("popstate", function () { render(wanted(), true); });
 
       render(wanted(), false);
+
+      /* Opening the site at a #view link shouldn't scroll past the name either. */
+      if (location.hash && "scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+        window.scrollTo(0, 0);
+        window.addEventListener("load", function () { window.scrollTo(0, 0); });
+      }
     })();
   </script>
 
   <script>
-    (function () {
-      var btn = document.querySelector("[data-theme-toggle]");
-      if (!btn) return;
-
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-
-      function current() {
-        return document.documentElement.getAttribute("data-theme")
-          || (mq.matches ? "dark" : "light");
-      }
-
-      function sync() {
-        var isDark = current() === "dark";
-        btn.textContent = isDark ? "Light" : "Dark";
-        btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-      }
-
-      btn.addEventListener("click", function () {
-        var next = current() === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("theme", next); } catch (e) {}
-        sync();
-      });
-
-      mq.addEventListener("change", sync);
-      sync();
-    })();
+    /* Swap the video still for the YouTube player when it's clicked. */
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-youtube]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + a.getAttribute("data-youtube") + "?autoplay=1&rel=0";
+      f.title = a.parentNode.querySelector("cite").textContent;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.className = "video__frame";
+      a.parentNode.replaceChild(f, a);
+    });
   </script>
+
+  <script src="travels/places.js"></script>
+  <script src="travels/trips.js"></script>
+  <script src="travels/map.js"></script>
 </body>
 </html>

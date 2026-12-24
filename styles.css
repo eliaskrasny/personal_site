@@ -1,52 +1,37 @@
 /* ==========================================================================
    Elias Krasny — personal site
    Plain HTML + CSS. No build step, no dependencies, no tracking.
+
+   Layout: Monet's "The Artist's Garden in Argenteuil" (1873, public domain,
+   National Gallery of Art) is fixed behind the whole page, sharp. The words
+   sit on a lightly blurred, rounded panel centered over it.
    ========================================================================== */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg:         #e9dfc6;
-  --text:       #201d15;
-  --text-muted: #5c5647;
-  --text-faint: #746c56;
-  --rule:       #d1c4a2;
+  --mist:       rgba(253, 250, 242, 0.62);  /* light haze inside the blur */
+  --glow:       rgba(253, 250, 242, 0.85);  /* soft halo behind letters */
+  --veil:       transparent;                /* tint over the sharp painting */
+  --ink:        #1d3527;                    /* the big name: deep garden green */
+  --text:       #1d1b14;
+  --text-muted: #3f3b2f;
+  --text-faint: #575140;
+  --rule:       rgba(60, 52, 30, 0.28);
   --accent:     #1b4dbb;
-  --underline:  #bcae88;
+  --underline:  rgba(29, 27, 20, 0.42);
   --selection:  rgba(27, 77, 187, 0.14);
 
-  --measure: 38rem;
-  --pad-x:   1.5rem;
-}
+  /* Travels map, in the painting's colors */
+  --map-sea:     #d6e2e1;
+  --map-land:    #d3dbb2;
+  --map-border:  rgba(86, 98, 62, 0.45);
+  --map-visited: #ecb89c;
+  --map-pin:     #b3352b;
+  --map-card:    rgba(253, 250, 242, 0.94);
 
-/* Explicit dark theme (set via the footer toggle). */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --bg:         #121212;
-  --text:       #e9e9e7;
-  --text-muted: #a2a2a2;
-  --text-faint: #8a8a8a;
-  --rule:       #2b2b2b;
-  --accent:     #8fb2ff;
-  --underline:  #454545;
-  --selection:  rgba(143, 178, 255, 0.20);
-}
-
-:root[data-theme="light"] { color-scheme: light; }
-
-/* System dark preference, unless the visitor forced light. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:         #121212;
-    --text:       #e9e9e7;
-    --text-muted: #a2a2a2;
-    --text-faint: #8a8a8a;
-    --rule:       #2b2b2b;
-    --accent:     #8fb2ff;
-    --underline:  #454545;
-    --selection:  rgba(143, 178, 255, 0.20);
-  }
+  --col: 38rem;
+  --pad-x: clamp(1.25rem, 5vw, 2.5rem);
 }
 
 /* --------------------------------------------------------------------------
@@ -59,7 +44,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: #8d9a72;                      /* garden green while the image loads */
   color: var(--text);
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
   font-size: 17px;
@@ -70,27 +55,117 @@ body {
 ::selection { background: var(--selection); }
 
 /* --------------------------------------------------------------------------
+   The painting (fixed behind everything)
+   -------------------------------------------------------------------------- */
+
+.painting {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(var(--veil), var(--veil)),
+    url("images/garden-small.jpg");
+  background-size: cover;
+  background-position: 50% 0;               /* keep the sky at the top for the name */
+}
+
+@media (min-width: 56rem) {
+  .painting {
+    background-image:
+      linear-gradient(var(--veil), var(--veil)),
+      url("images/garden.jpg");
+  }
+}
+
+
+/* --------------------------------------------------------------------------
    Layout
    -------------------------------------------------------------------------- */
 
-.wrap {
-  max-width: var(--measure);
+.col {
+  max-width: calc(var(--col) + 2 * var(--pad-x));
   margin: 0 auto;
-  padding: 4rem var(--pad-x) 3rem;
+  padding: 0 var(--pad-x);
 }
 
-@media (min-width: 42rem) {
-  .wrap { padding: 6.5rem var(--pad-x) 4rem; }
+/* The whole page: one column of words over the painting. At least a screen
+   tall so the credits sit at the bottom. */
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;                         /* the soft blur reaches past the screen edge on phones */
+  padding-top: clamp(1rem, 7vh, 4.5rem);
+  text-shadow: 0 0 10px var(--glow), 0 0 2px var(--glow);
 }
 
-section { margin-top: 2.75rem; }
-.view > section:first-child { margin-top: 2.25rem; }
+.intro { margin-bottom: 1.9rem; }
+.page > .col { width: 100%; }
+
+/* The light blur behind the words: a soft oval, strongest in the middle,
+   fading out into the painting with no edge. It's drawn on a layer larger
+   than the words themselves so the fade happens outside the text. */
+.panel {
+  position: relative;
+  z-index: 0;
+  padding-top: clamp(1.75rem, 4vw, 2.5rem);
+  padding-bottom: clamp(1.25rem, 3vw, 1.75rem);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -22% -30%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--mist);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  --fade: radial-gradient(closest-side, #000 62%, rgba(0,0,0,0.6) 80%, transparent 100%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.page > .panel { width: calc(100% - 2rem); }
+
+.words__foot {
+  margin-top: 2.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Copyright + painting credit, small, at the very bottom. */
+.credits {
+  margin-top: auto;
+  padding: 3rem clamp(1rem, 2.5vw, 1.75rem) 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-faint);
+}
+.credits > span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--mist);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.credits cite { font-style: italic; }
 
 /* --------------------------------------------------------------------------
    Typography
    -------------------------------------------------------------------------- */
 
-h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.25; }
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.2; }
 
 p { margin: 0 0 1rem; }
 p:last-child { margin-bottom: 0; }
@@ -110,55 +185,52 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  a, .theme-toggle {
+  a {
     transition: color 120ms ease, text-decoration-color 120ms ease;
   }
 }
 
-/* --------------------------------------------------------------------------
-   Header
-   -------------------------------------------------------------------------- */
-
 .name {
-  font-size: 1.9rem;
-  margin-bottom: 0.4rem;
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-bottom: 1rem;
 }
 
 .tagline {
   margin: 0;
-  max-width: 34rem;
+  max-width: 30rem;
+  font-size: 1.125rem;
+  font-style: italic;
   color: var(--text-muted);
 }
-
-.links {
-  margin-top: 1.15rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.75rem;
-  font-size: 0.9375rem;
-}
-.links a { color: var(--text-muted); text-decoration: none; }
-.links a:hover { color: var(--text); text-decoration: underline; }
-.links .sep { color: var(--text-faint); user-select: none; }
-.links .email { color: var(--text-muted); }
 
 /* --------------------------------------------------------------------------
    Section tabs
    -------------------------------------------------------------------------- */
 
 .tabs {
-  margin-top: 1.75rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--rule);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  font-size: 0.9375rem;
+  gap: 0.25rem 1.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+@media (max-width: 30rem) {
+  .tabs { gap: 0.25rem 1rem; letter-spacing: 0.06em; }
 }
 .tabs a {
   color: var(--text-muted);
   text-decoration: none;
-  padding-bottom: 3px;
-  border-bottom: 1px solid transparent;
+  padding: 0.35rem 0 0.45rem;
+  margin-bottom: -0.15rem;
+  border-bottom: 2px solid transparent;
 }
 .tabs a:hover { color: var(--text); }
 .tabs a.is-active {
@@ -179,6 +251,9 @@ a:focus-visible {
    new content; it should not show a focus ring itself. */
 .view:focus { outline: none; }
 
+/* Leave room above a view when the browser jumps to it by its #hash. */
+.view { scroll-margin-top: 5rem; }
+
 @media (prefers-reduced-motion: no-preference) {
   .js-tabs .view:not([hidden]) {
     animation: view-in 220ms ease both;
@@ -189,30 +264,80 @@ a:focus-visible {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Section headings
-   -------------------------------------------------------------------------- */
+section { margin-top: 1.9rem; }
+.view > section:first-child { margin-top: 1.6rem; }
 
+/* Small-caps labels instead of big headings. */
 .section-title {
-  font-size: 1.375rem;
-  margin-bottom: 0.75rem;
-}
-
-/* --------------------------------------------------------------------------
-   Now
-   -------------------------------------------------------------------------- */
-
-.updated {
-  display: block;
-  margin-top: 1rem;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
   color: var(--text-faint);
+  margin-bottom: 0.55rem;
 }
 
 /* --------------------------------------------------------------------------
-   Plain lists (Now, Affiliations)
+   Experiences: "Role @ Organization", current roles first
    -------------------------------------------------------------------------- */
 
+.xp {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xp__item { margin-bottom: 0.75rem; }
+.xp__item:last-child { margin-bottom: 0; }
+
+.xp__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.dim { color: var(--text-muted); }
+
+/* Small "Present" tag on current roles, at the right edge. */
+.now-tag {
+  flex: none;
+  padding: 0.05rem 0.55rem 0.1rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: #24452f;
+  background: rgba(190, 214, 170, 0.8);
+  text-shadow: none;
+}
+
+/* Earlier roles at the same place: a small timeline hanging underneath. */
+.xp__earlier {
+  margin: 0.35rem 0 0 0.3rem;
+  padding: 0 0 0 1rem;
+  list-style: none;
+  border-left: 1px solid var(--rule);
+}
+.xp__earlier li {
+  position: relative;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+.xp__earlier li:last-child { margin-bottom: 0; }
+.xp__earlier li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1rem - 3px);
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+/* Plain lists (used by the hidden Reading & podcasts view). */
 .simple-list {
   margin: 0;
   padding: 0;
@@ -221,9 +346,6 @@ a:focus-visible {
 .simple-list li { margin-bottom: 0.55rem; }
 .simple-list li:last-child { margin-bottom: 0; }
 
-.dim { color: var(--text-muted); }
-
-/* Labelled sub-lists inside a section (Reading & podcasts). */
 .list-group { margin-bottom: 1.75rem; }
 .list-group:last-child { margin-bottom: 0; }
 .list-group h3 {
@@ -237,125 +359,504 @@ a:focus-visible {
 .list-group .by { color: var(--text-muted); }
 
 /* --------------------------------------------------------------------------
-   Work & involvements (timeline)
-   -------------------------------------------------------------------------- */
-
-.entry { margin-bottom: 1.9rem; }
-.entry:last-child { margin-bottom: 0; }
-
-.entry__date {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.entry__role { font-weight: 600; }
-.entry__role a { color: inherit; }
-.entry__org { color: var(--text-muted); }
-.entry__org a { color: inherit; }
-
-.entry__note {
-  margin-top: 0.2rem;
-  font-size: 0.9375rem;
-}
-.entry__note p { margin: 0; }
-
-@media (min-width: 34rem) {
-  .entry {
-    display: grid;
-    grid-template-columns: 8.5rem 1fr;
-    column-gap: 1.75rem;
-  }
-  .entry__date { padding-top: 0.15rem; }
-}
-
-/* --------------------------------------------------------------------------
    Interests
    -------------------------------------------------------------------------- */
 
-.interests {
+/* Short interests on one line, separated by middots. */
+.likes {
   margin: 0;
   padding: 0;
   list-style: none;
+  line-height: 1.8;
 }
-.interests > li { margin-bottom: 0.7rem; }
-.interests > li:last-child { margin-bottom: 0; }
-
-/* Rows that expand (Music, Movies). Native <details>, no JS.
-   Only the hint after the dash reads as a link; a caret flips when open. */
-.drop > summary {
-  cursor: pointer;
-  width: fit-content;
-  list-style: none;                 /* hide the default triangle (Chrome/FF) */
-}
-.drop > summary::-webkit-details-marker { display: none; }  /* Safari */
-.drop > summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 1px;
-}
-
-.drop__more {
-  color: var(--text-muted);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--underline);
-  text-underline-offset: 2px;
-}
-.drop > summary:hover .drop__more {
-  color: var(--text);
-  text-decoration-color: currentColor;
-}
-.drop__more::after {
-  content: "\25BE";                 /* down caret */
-  display: inline-block;            /* keeps the caret clear of the underline */
-  margin-left: 0.4rem;
+.likes li { display: inline; white-space: nowrap; }
+.likes li:not(:last-child)::after {
+  content: "\00B7";
+  margin: 0 0.55rem;
   color: var(--text-faint);
 }
-.drop[open] .drop__more::after { transform: rotate(180deg); }
 
+/* Links marked with a small arrow instead of an underline. */
+.go { text-decoration: none; }
+.go:hover { text-decoration: underline; text-decoration-color: var(--underline); }
+.go__arrow {
+  display: inline-block;
+  margin-left: 0.1rem;
+  font-size: 0.8em;
+  color: var(--text-faint);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .drop__more::after { transition: transform 150ms ease; }
+  .go__arrow { transition: transform 150ms ease; }
+  .go:hover .go__arrow { transform: translateX(2px); }
 }
 
-.drop__body {
-  margin: 0.55rem 0 0;
+/* Lists that open: clean rows with a + that turns into a −. */
+.faves {
+  margin-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+.fave { border-bottom: 1px solid var(--rule); }
+.fave > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.1rem;
+  cursor: pointer;
+  list-style: none;                 /* hide the default triangle (Chrome/FF) */
+}
+.fave > summary::-webkit-details-marker { display: none; }  /* Safari */
+.fave > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The + / − drawn with two small bars. */
+.fave__icon {
+  position: relative;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  color: var(--text-muted);
+}
+.fave__icon::before,
+.fave__icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(50% - 0.75px);
+  width: 100%;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.fave__icon::after { transform: rotate(90deg); }
+.fave[open] .fave__icon::after { transform: rotate(0deg); }
+.fave > summary:hover .fave__icon { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .fave__icon::after { transition: transform 180ms ease; }
+}
+
+.fave__list {
+  margin: 0 0 0.7rem;
+  padding-right: 1.5rem;
   font-size: 0.9375rem;
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
 /* --------------------------------------------------------------------------
-   Footer
+   Travels: the map
    -------------------------------------------------------------------------- */
 
-.site-footer {
-  margin-top: 4.5rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--rule);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+/* The text column widens while the Travels tab is open. */
+body[data-view="travels"] { --col: 62rem; }
+
+.travels__hint {
+  margin: 0 0 0.8rem;
   font-size: 0.875rem;
-  color: var(--text-faint);
+  font-style: italic;
+  color: var(--text-muted);
 }
 
-.theme-toggle {
+.map {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: var(--map-sea);
+  box-shadow: 0 0 0 1px rgba(60, 52, 30, 0.16), 0 14px 40px rgba(30, 26, 12, 0.16);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  text-shadow: none;
+}
+.map.is-dragging { cursor: grabbing; }
+@media (max-width: 40rem) { .map { aspect-ratio: 4 / 3.6; } }
+
+/* Paper grain + soft vignette over the map, so it feels painted. */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 70px rgba(90, 80, 40, 0.20);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+}
+
+/* The careers video under "Now": a still with a play button, then the player. */
+.video { margin: 1.1rem 0 0; }
+.video__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: #1d1b14;
+  box-shadow: 0 10px 30px rgba(30, 26, 12, 0.22);
+  text-shadow: none;
+}
+.video__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: -2.125rem 0 0 -2.125rem;
+  border-radius: 50%;
+  background: rgba(253, 250, 242, 0.92);
+  box-shadow: 0 6px 20px rgba(30, 26, 12, 0.35);
+}
+.video__play::after {                        /* the triangle */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -0.75rem 0 0 -0.45rem;
+  border-style: solid;
+  border-width: 0.75rem 0 0.75rem 1.25rem;
+  border-color: transparent transparent transparent var(--ink);
+}
+a.video__frame:hover .video__play, a.video__frame:focus-visible .video__play { background: #fff; transform: scale(1.06); }
+a.video__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.video figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .video__play { transition: transform 150ms ease, background-color 150ms ease; }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.map__svg { display: block; width: 100%; height: 100%; }
+.map__sea { fill: var(--map-sea); }
+.map__grat {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-opacity: 0.35;
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.map__land path {
+  fill: var(--map-land);
+  stroke: var(--map-border);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map__visited path {
+  fill: var(--map-visited);
+  stroke: var(--map-border);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;             /* hovering still shows the country's name */
+}
+.map__edge {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Pins: dahlia red, the same size at any zoom (the script scales them). */
+.pin { cursor: pointer; outline: none; }
+.pin__halo { fill: var(--map-pin); fill-opacity: 0.22; }
+.pin__dot { fill: var(--map-pin); stroke: #fdf8ec; stroke-width: 2; }
+.pin:hover .pin__halo, .pin:focus-visible .pin__halo, .pin.is-active .pin__halo { fill-opacity: 0.42; }
+.pin:focus-visible .pin__dot, .pin.is-active .pin__dot { stroke: #1d3527; stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin__halo { transition: fill-opacity 150ms ease; }
+}
+
+/* US state lines and names, for close-up views. */
+.map__states {
+  fill: none;
+  stroke: var(--map-border);
+  stroke-width: 0.6;
+  stroke-dasharray: 3 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.map__labels { display: none; pointer-events: none; }
+.map__labels.is-shown { display: inline; }
+.map__labels text {
+  font-family: inherit;
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: #6b5a44;
+  fill-opacity: 0.75;
+  paint-order: stroke;
+  stroke: #f3dccb;
+  stroke-width: 3px;
+  stroke-opacity: 0.6;
+}
+
+/* Bike trips: green markers with a wheel; the routes themselves are drawn
+   as a cream-edged line, one painting color per day when a trip is open. */
+.pin--trip .pin__halo { fill: var(--ink); }
+.pin--trip .pin__dot { fill: #2f5a3c; }
+.pin--trip .pin__wheel { fill: none; stroke: #fdf8ec; stroke-width: 1.4; }
+.pin--trip.is-active { display: none; }
+.map__pins.is-close .pin--trip { display: none; }
+
+.route__halo, .route__line, .route__hit {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.route__halo { stroke: #fdf8ec; stroke-width: 4.5; stroke-opacity: 0.8; }
+.route__line { stroke: var(--ink); stroke-width: 2.2; }
+.route__hit { stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
+.map__routes.has-active .trip:not(.is-active) { opacity: 0.35; }
+.trip.is-active .route__halo { stroke-width: 6; stroke-opacity: 0.95; }
+.trip.is-active .route__line { stroke: var(--day); stroke-width: 3.2; }
+.trip.is-active .route__hit { cursor: default; }
+.trip.has-focus .route__line:not(.is-focus) { stroke-opacity: 0.3; }
+
+.camp, .photo-pin, .trip-end { display: none; }
+.trip.is-active .camp, .trip.is-active .photo-pin, .trip.is-active .trip-end { display: inline; }
+.trip-end circle { fill: #fdf8ec; stroke: var(--ink); stroke-width: 2; }
+.trip-end .trip-end__dot { fill: var(--ink); stroke: none; }
+.camp path { fill: var(--ink); stroke: #fdf8ec; stroke-width: 1.5; stroke-linejoin: round; }
+.camp .camp__door { fill: #fdf8ec; stroke: none; }
+.photo-pin { cursor: zoom-in; outline: none; }
+.photo-pin circle { fill: #fdf8ec; stroke: var(--ink); stroke-width: 1.6; }
+.photo-pin .photo-pin__lens { fill: var(--ink); stroke: none; }
+.photo-pin:hover circle:first-child, .photo-pin:focus-visible circle:first-child { stroke-width: 2.6; }
+
+.route-cursor { pointer-events: none; }
+.route-cursor circle { fill: var(--day, var(--ink)); stroke: #fdf8ec; stroke-width: 2.5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trip { transition: opacity 250ms ease; }
+}
+
+/* Loading / error messages, shown until the map draws itself. */
+.map__msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.map__msg--error { display: none; }
+.map[data-state="error"] .map__msg--loading { display: none; }
+.map[data-state="error"] .map__msg--error { display: grid; }
+
+/* Zoom buttons. */
+.map__controls {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.map__ctrl {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
   font: inherit;
-  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text);
+  background: var(--map-card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(30, 26, 12, 0.12);
+}
+.map__ctrl:hover { background: var(--glow); }
+.map__ctrl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The card that opens from a pin. */
+.map-card {
+  position: absolute;
+  z-index: 3;
+  width: min(19rem, calc(100% - 1.25rem));
+  padding: 0.9rem 1.1rem 1rem;
+  background: var(--map-card);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 0.9rem;
+  box-shadow: 0 10px 30px rgba(30, 26, 12, 0.22);
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.map-card[hidden] { display: none; }
+.map-card.is-docked { left: 0.6rem; right: 0.6rem; bottom: 0.6rem; width: auto; max-height: 70%; overflow: auto; }
+
+.map-card__close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.5rem;
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  color: var(--text-faint);
   background: none;
   border: 0;
-  padding: 0;
   cursor: pointer;
 }
-.theme-toggle:hover { color: var(--text); text-decoration: underline; }
+.map-card__close:hover { color: var(--text); }
+.map-card__place { font-size: 1.15rem; font-style: italic; color: var(--ink); margin: 0 1.5rem 0.15rem 0; }
+.map-card__meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+.map-card__note { margin: 0; font-size: 0.9375rem; line-height: 1.5; }
+.map-card__photos {
+  margin-top: 0.7rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.4rem;
+}
+.map-card__photos[hidden] { display: none; }
+.map-card__photo {
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  cursor: zoom-in;
+  aspect-ratio: 1;
+  background: var(--map-land);
+}
+.map-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* A trip's card: docked at the left of the map (along the bottom on phones). */
+.map-card.is-side {
+  top: 0.7rem;
+  left: 0.7rem;
+  width: 19.5rem;
+  max-height: calc(100% - 1.4rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.map-card.is-trip.is-docked { max-height: 58%; overscroll-behavior: contain; }
+.trip-card[hidden] { display: none; }
+.trip-card__stats {
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.trip-profile { margin-top: 0.7rem; }
+.trip-profile__svg {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  cursor: crosshair;
+  touch-action: none;
+  border-bottom: 1px solid var(--rule);
+}
+.trip-profile__area { fill: var(--day); fill-opacity: 0.22; }
+.trip-profile__line { fill: none; stroke: var(--day); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.trip-profile__guide { stroke: var(--text); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trip-profile__readout {
+  margin: 0.3rem 0 0;
+  min-height: 1.2em;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.trip-days { margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.trip-day {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  padding: 0.4rem 0.2rem;
+  cursor: pointer;
+}
+.trip-day:hover, .trip-day.is-focus { background: rgba(253, 250, 242, 0.9); }
+.trip-day.is-focus .trip-day__name { font-weight: 700; }
+.trip-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.trip-day__swatch { flex: none; width: 0.9rem; height: 0.3rem; border-radius: 999px; }
+.trip-day__name { flex: 1; }
+.trip-day__stats { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.trip-day__note { margin: 0 0 0.45rem 1.45rem; font-size: 0.875rem; line-height: 1.45; }
+.trip-day__photos { margin: 0 0 0.5rem 1.45rem; }
+
+/* Full-size photo. */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: rgba(20, 18, 12, 0.82);
+  cursor: zoom-out;
+  outline: none;
+}
+.lightbox.is-open { display: grid; }
+.lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 0.5rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+.lightbox__cap { margin: 0; color: #f3eedf; font-style: italic; text-align: center; }
+
+/* --------------------------------------------------------------------------
+   Links
+   -------------------------------------------------------------------------- */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+}
+.links a { color: var(--text-muted); }
+.links a:hover { color: var(--text); }
+.links .sep { color: var(--text-faint); user-select: none; }
+
 
 /* --------------------------------------------------------------------------
    Print
    -------------------------------------------------------------------------- */
 
 @media print {
-  .theme-toggle { display: none; }
+  .painting, #travels { display: none; }
+  .page { min-height: 0; padding-top: 0; text-shadow: none; }
+  .panel { padding: 0; width: auto; }
+  .panel::before { display: none; }
   a { text-decoration: underline; }
-  .wrap { padding: 0; max-width: none; }
 }
