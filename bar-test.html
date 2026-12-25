@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- A throwaway test page (not linked from the site): it tries several ways
+     of meeting iPhone Safari's status bar and search bar, one per letter, so
+     they can be compared in screenshots from a real iPhone. Delete it once
+     one is picked. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Bar test</title>
+  <style>
+    :root { --sky: #afbcb0; --soil: #675b38; }
+    body { margin: 0; font: 20px/1.5 Georgia, serif; color: #111; }
+    .art { background: url("images/garden-phone.jpg") 50% 0 / cover; }
+    .label {
+      margin: 0 1rem; padding: 1rem 1.2rem; border-radius: 14px;
+      background: rgba(253, 250, 242, 0.85);
+    }
+    .label b { font-size: 2.2rem; }
+    .nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+    .nav a { padding: .35rem .8rem; border-radius: 999px; background: #111; color: #fff; text-decoration: none; }
+    .nav a.on { background: #b3352b; }
+    .filler { height: 140vh; }
+    .strip { position: fixed; left: 0; right: 0; height: 12px; z-index: 5; pointer-events: none; }
+
+    /* A: what the live site does now. Pinned painting, plus thin pinned
+       strips in the painting's edge colors. */
+    .v-A { background: var(--sky); }
+    .v-A .bg { position: fixed; inset: 0; z-index: -1; }
+    .v-A .strip.top { top: 0; background: var(--sky); }
+    .v-A .strip.bottom { bottom: 0; background: var(--soil); }
+
+    /* B: pinned painting, no strips, no page color set at all. */
+    .v-B .bg { position: fixed; inset: 0; z-index: -1; }
+
+    /* C: nothing pinned. The painting is the page's own background and
+       scrolls with it. */
+    .v-C body { background: url("images/garden-phone.jpg") 50% 0 / cover; }
+
+    /* D: nothing pinned. The painting is a normal block at the top of the
+       page, taller than the screen, and scrolls away. */
+    .v-D .bg { position: absolute; top: 0; left: 0; right: 0; height: 160vh; z-index: -1; }
+
+    /* E: pinned painting that reaches 100px past the top and bottom of the
+       screen (in case Safari draws a pinned image under its bars after all). */
+    .v-E .bg { position: fixed; left: 0; right: 0; top: -100px; bottom: -100px; z-index: -1; }
+
+    /* F: pinned painting, page color set to the garden green the old site used. */
+    .v-F { background: #8d9a72; }
+    .v-F .bg { position: fixed; inset: 0; z-index: -1; }
+  </style>
+  <script>
+    var v = (location.search.match(/v=([A-F])/) || [0, "A"])[1];
+    document.documentElement.className = "v-" + v;
+  </script>
+</head>
+<body>
+  <div class="bg art" aria-hidden="true"></div>
+  <div class="strip top"></div>
+  <div class="strip bottom"></div>
+
+  <div style="height: 22vh"></div>
+  <div class="label">
+    <b id="which"></b>
+    <p id="what" style="margin:.3rem 0 0"></p>
+    <p style="margin:.6rem 0 0; font-size:.85rem">Screenshot this at the top, then scroll down a little and screenshot again. Then tap the next letter.</p>
+    <div class="nav" id="nav"></div>
+  </div>
+  <div class="filler"></div>
+
+  <script>
+    var what = {
+      A: "Live site now: pinned painting + thin strips in the painting's colors",
+      B: "Pinned painting, nothing else",
+      C: "Painting as the page background (scrolls with the page)",
+      D: "Painting at the top of the page (scrolls away)",
+      E: "Pinned painting that reaches past the screen edges",
+      F: "Pinned painting, green page color (the old look)"
+    };
+    document.getElementById("which").textContent = "Test " + v;
+    document.getElementById("what").textContent = what[v];
+    var nav = document.getElementById("nav");
+    "ABCDEF".split("").forEach(function (k) {
+      var a = document.createElement("a");
+      a.href = "?v=" + k; a.textContent = k;
+      if (k === v) a.className = "on";
+      nav.appendChild(a);
+    });
+  </script>
+</body>
+</html>
