@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612250058">
+  <link rel="stylesheet" href="styles.css?v=202612251130">
 
 </head>
 
@@ -45,11 +45,6 @@
   <!-- The painting, fixed behind everything. The words sit on a lightly
        blurred, rounded panel in the middle of it. -->
   <div class="painting-wrap" aria-hidden="true"><div class="painting"></div></div>
-  <!-- Touch screens: thin strips pinned to the top and bottom of the screen,
-       which Safari on iPhone takes the colors of its status bar and search
-       bar from: sky at the top, garden path at the bottom (see styles.css). -->
-  <div class="bar-tint bar-tint--top" aria-hidden="true"></div>
-  <div class="bar-tint bar-tint--bottom" aria-hidden="true"></div>
 
   <div class="page">
     <div class="col panel">
@@ -331,20 +326,44 @@
 
       render(wanted(), false);
 
-      /* Opening the site at a #view link shouldn't scroll past the name either. */
-      if (location.hash && "scrollRestoration" in history) {
-        history.scrollRestoration = "manual";
-        var toTop = function () {
-          window.scrollTo(0, 0);
-        };
-        toTop();
-        window.addEventListener("load", toTop);
+      /* Where each view opens. Computers: the top (opening the site at a
+         #view link shouldn't scroll past the name either). Phones and
+         tablets: --bleed down from the top (see "Touch screens" in
+         styles.css), so Safari on iPhone shows the painting behind its
+         clock and search bar right away instead of a flat color. */
+      var page = document.querySelector(".page");
+      var root = document.documentElement;
+      var touch = window.matchMedia("(hover: none) and (pointer: coarse)");
+      function start() {
+        return touch.matches ? parseFloat(getComputedStyle(page).getPropertyValue("--bleed")) || 0 : 0;
       }
+      function toStart() { window.scrollTo(0, start()); colorEnds(); }
+      /* Past the very top Safari shows sky, past the very bottom the garden
+         path: one html color, swapped halfway down, where neither end is on
+         screen. */
+      function colorEnds() {
+        if (!touch.matches) { root.style.backgroundColor = ""; return; }
+        var max = root.scrollHeight - window.innerHeight;
+        var c = window.scrollY > max / 2 ? "#675b38" : "#afbcb0";
+        if (root.style.backgroundColor !== c) root.style.backgroundColor = c;
+      }
+      if ((location.hash || touch.matches) && "scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      if (location.hash || touch.matches) {
+        toStart();
+        window.addEventListener("load", toStart);
+      }
+      window.addEventListener("pageshow", function (e) { if (e.persisted && touch.matches) toStart(); });
+      window.addEventListener("scroll", colorEnds, { passive: true });
+      window.addEventListener("resize", colorEnds);
+      /* A new view opens at its start, too. */
+      document.addEventListener("viewchange", function () { if (touch.matches) toStart(); });
     })();
   </script>
 
-  <script src="travels/places.js?v=202612250058"></script>
-  <script src="travels/trips.js?v=202612250058"></script>
-  <script src="travels/map.js?v=202612250058"></script>
+  <script src="travels/places.js?v=202612251130"></script>
+  <script src="travels/trips.js?v=202612251130"></script>
+  <script src="travels/map.js?v=202612251130"></script>
 </body>
 </html>

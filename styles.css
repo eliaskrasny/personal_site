@@ -105,60 +105,51 @@ body {
   }
 }
 
-/* Touch screens (phones, tablets). Safari on iPhone shows the page itself
-   behind its status bar and search bar as long as nothing is pinned to the
-   screen's edge (anything pinned turns them a flat color), and one flat
-   color, the html background, past the top and bottom of the page. So:
-   - the painting is the page's own background, exactly as tall as the page,
-     and scrolls with it (holding it still made it jump);
-   - Safari colors the strip behind its clock and the strip behind its
-     search bar separately, from whatever is pinned to that edge of the
-     screen: so a thin pinned strip at the top in the painting's sky color
-     and one at the bottom in its garden-path color (in index.html) keep the
-     top always sky and the bottom always garden, each fading softly into
-     the painting;
-   - the page doesn't bounce past its ends (that area could only be one
-     color), and it fades into the same sky and garden colors at its top
-     and bottom. */
-.bar-tint { display: none; }
+/* Touch screens (phones, tablets). What Safari on iPhone does (measured
+   from real iPhone screen recordings):
+   - it shows the page itself behind its status bar and its search bar, as
+     long as nothing is pinned to the screen's edge (anything pinned turns
+     them a flat color) and the page isn't at its very top or very bottom;
+   - at the very top it shows one flat color behind the clock, and at the
+     very bottom one flat color under the search bar: the html background.
+   So:
+   - the painting is the page's own background and scrolls with it, nothing
+     pinned and nothing held still;
+   - the page has --bleed of painting above and below its words, and opens
+     scrolled down by --bleed (index.html), so the painting is behind the
+     clock and the search bar from the start; the words still start just
+     below the clock (--bar);
+   - only by pushing all the way to an end does the flat color show: the
+     painting fades into it there (sky at the top, garden path at the
+     bottom), and index.html swaps the html color halfway down the page,
+     where neither end is on screen;
+   - the page doesn't bounce past its ends. */
 @media (hover: none) and (pointer: coarse) {
   html {
     background: var(--sky);
     overscroll-behavior-y: none;
   }
   .painting-wrap { display: none; }
-  .bar-tint {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    height: 12px;
-    z-index: 40;
-    pointer-events: none;
-  }
-  .bar-tint::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2.5rem;
-  }
-  .bar-tint--top { top: 0; background: var(--sky); }
-  .bar-tint--top::after { top: 100%; background: linear-gradient(to bottom, var(--sky), transparent); }
-  .bar-tint--bottom { bottom: 0; background: var(--soil); }
-  .bar-tint--bottom::after { bottom: 100%; background: linear-gradient(to top, var(--soil), transparent); }
-  /* Keep the credit and the trip card above the bottom strip's fade (and
-     Safari's search bar), not under them. */
+  /* Keep the credit and the trip card above Safari's search bar. */
   html body .credits { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.25rem); }
   html body.map-blend .map-card.is-docked { bottom: 4.25rem; }
   html body .page {
-    min-height: 100vh;
-    min-height: 100lvh;
+    --bleed: 96px;                          /* painting past each end of the words */
+    --bar: 56px;                            /* room for the clock above the words */
+    border-top: calc(var(--bleed) + var(--bar)) solid transparent;
+    border-bottom: var(--bleed) solid transparent;
+    min-height: calc(100vh + 2 * var(--bleed) + var(--bar));
+    min-height: calc(100lvh + 2 * var(--bleed) + var(--bar));
+    /* Clip the soft light's sides only: clipping all round would cut it off
+       with a hard edge where the words' area meets the painting above. */
+    overflow: visible;
+    overflow-x: clip;
     background-color: #8d9a72;
     background-image:
       linear-gradient(to bottom, var(--sky), transparent 3rem),
       linear-gradient(to top, var(--soil), transparent 3rem),
       url("images/garden.jpg");
+    background-origin: border-box;
     background-size: auto, auto, cover;
     background-position: 0 0, 0 0, 50% 0;
     background-repeat: no-repeat;
