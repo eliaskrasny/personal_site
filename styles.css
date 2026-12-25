@@ -35,6 +35,7 @@
   --col: 38rem;
   --pad-x: clamp(1.25rem, 5vw, 2.5rem);
   --lift: 80px;                             /* see "Touch screens" below */
+  --lift-bottom: 140px;
 }
 
 /* --------------------------------------------------------------------------
@@ -117,8 +118,14 @@ body {
    status bar from the start; above and below the page Safari shows the
    html background, which the script sets to the painting's edge colors. */
 @media (hover: none) and (pointer: coarse) {
-  html { background: var(--sky); }
-  body { position: relative; padding-top: var(--lift); }
+  /* The page settles back so the ends (where Safari shows a flat color)
+     can't be rested on, and doesn't bounce past them. */
+  html {
+    background: var(--sky);
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: none;
+  }
+  body { position: relative; padding: var(--lift) 0 var(--lift-bottom); }
   .painting-wrap {
     position: absolute;
     inset: 0;
@@ -139,17 +146,27 @@ body {
       animation-timeline: scroll(root block);
     }
   }
-  /* Room below the credits too, so the page doesn't end at the screen's edge.
-     ("html body" so these win over the plain .page rules further down.) */
+  /* The page is where scrolling rests: from its top at the top of the
+     screen to its bottom at the bottom ("html body" so these win over the
+     plain .page rules further down). */
   html body .page {
-    min-height: calc(100vh + var(--lift));
-    min-height: calc(100svh + var(--lift));
-    padding-bottom: var(--lift);
+    scroll-snap-align: start;
+    padding-bottom: 4.25rem;                /* room above the pinned credit */
   }
-  html body.map-blend[data-view="travels"] .page {
-    height: calc(100vh + var(--lift));
-    height: calc(100svh + var(--lift));
+  /* The painting credit: a small pill pinned above Safari's search bar
+     (small and away from the edge, so Safari doesn't turn it into a bar). */
+  html body .credits {
+    position: fixed;
+    left: 0.75rem;
+    right: auto;
+    bottom: 2.6rem;
+    margin: 0;
+    padding: 0;
+    z-index: 5;
+    pointer-events: none;
   }
+  html body .credits > span { pointer-events: auto; }
+  html body .credits .credits__copy { display: none; }
 }
 @keyframes painting-stays {
   from { transform: translateY(0); }
