@@ -341,30 +341,5 @@
   <script src="travels/places.js"></script>
   <script src="travels/trips.js"></script>
   <script src="travels/map.js"></script>
-  <!-- Touch screens: keep the painting still without pinning it (see "Touch
-       screens" in styles.css). Browsers with scroll-linked animations only
-       need the page's scroll length; others get the painting moved by hand. -->
-  <script>
-    (function () {
-      if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-      var root = document.documentElement;
-      var painting = document.querySelector(".painting");
-      var follows = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
-      function measure() {
-        root.style.setProperty("--max-scroll", Math.max(0, root.scrollHeight - window.innerHeight) + "px");
-        if (!follows) onScroll();
-      }
-      function onScroll() {
-        if (painting) painting.style.transform = "translateY(" + window.scrollY + "px)";
-      }
-      if (!follows) window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", measure);
-      if (window.visualViewport) visualViewport.addEventListener("resize", measure);
-      if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
-      document.addEventListener("viewchange", measure);
-      window.addEventListener("load", measure);
-      measure();
-    })();
-  </script>
 </body>
 </html>

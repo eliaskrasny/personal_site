@@ -107,16 +107,14 @@ body {
 
 /* Touch screens (phones, tablets). Safari on iPhone shows the page itself
    behind its status bar and search bar as long as nothing is pinned to the
-   screen's edge (anything pinned turns them a flat color), and shows one flat
-   color, the html background, past the top and bottom of the page. So:
-   - the painting isn't pinned: it scrolls with the page and a scroll-linked
-     animation (or the script at the end of index.html) moves it back by the
-     same amount, so it looks still;
-   - past the page's ends Safari shows the painting's own sky color, and the
-     painting fades softly into that color at the top of the page and at the
-     very end of the page, so those strips read as more sky, not as blocks;
-   - the page is at least the full screen tall, so the painting is never cut
-     short (the credit is at its foot: scroll down to it). */
+   screen's edge (anything pinned turns them a flat color), and one flat
+   color, the html background, past the top and bottom of the page. So the
+   painting is part of the page and scrolls with it like everything else
+   (smooth, and it bounces with the page), at least a screen tall; and it
+   fades into that same sky color at the top and the very end of the page,
+   so going past either end shows mist rather than a block. (Holding the
+   painting still while the page scrolled made it jump at the ends and
+   when Safari's search bar resized, so it doesn't do that.) */
 @media (hover: none) and (pointer: coarse) {
   html { background: var(--sky); }
   body { position: relative; }
@@ -127,8 +125,6 @@ body {
     overflow: clip;
     pointer-events: none;
   }
-  /* Wherever the page ends, the painting fades into the same sky color
-     Safari shows past it, so going past the end shows mist, not a block. */
   .painting-wrap::after {
     content: "";
     position: absolute;
@@ -141,18 +137,13 @@ body {
   .painting {
     position: absolute;
     top: 0;
-    height: 100vh;
-    height: 100lvh;
-    will-change: transform;
+    bottom: 0;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100lvh;
     background-image:
       linear-gradient(to bottom, var(--sky), transparent 3.5rem),
       url("images/garden.jpg");
-  }
-  @supports (animation-timeline: scroll()) {
-    .painting {
-      animation: painting-stays linear both;
-      animation-timeline: scroll(root block);
-    }
   }
   html body .page { min-height: 100vh; min-height: 100lvh; }
 }
@@ -162,10 +153,6 @@ body {
       linear-gradient(to bottom, var(--sky), transparent 3.5rem),
       url("images/garden-phone.jpg");
   }
-}
-@keyframes painting-stays {
-  from { transform: translateY(0); }
-  to { transform: translateY(var(--max-scroll, 0px)); }
 }
 
 
