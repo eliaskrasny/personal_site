@@ -202,6 +202,29 @@ body {
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
+
+/* Computers: the page doesn't scroll (or show a scrollbar) just because the
+   soft blur reaches past it, and the two credit pills stay put in the bottom
+   corners on every tab. A page taller than the window still scrolls, with
+   the scrollbar hidden. */
+@media screen and (hover: hover) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  .page {
+    overflow: clip;
+    padding-bottom: 2.75rem;                /* room for the credits */
+  }
+  .credits {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding-top: 0;
+    pointer-events: none;
+  }
+  .credits > span { pointer-events: auto; }
+}
 .credits cite { font-style: italic; }
 
 /* --------------------------------------------------------------------------
