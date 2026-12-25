@@ -243,8 +243,7 @@ body {
   position: absolute;
   inset: -0.6rem -0.9rem;
   z-index: -1;
-  background: rgba(253, 250, 242, 0.55);
-  -webkit-backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);       /* blur only, no white */
   backdrop-filter: blur(8px);
   --soft: radial-gradient(closest-side, #000 60%, transparent);
   -webkit-mask-image: var(--soft);
@@ -269,6 +268,8 @@ body {
     pointer-events: none;
   }
   .credits > span { pointer-events: auto; }
+  /* Pinned over the dark bottom of the painting: light letters. */
+  .credits { color: #f3eedf; }
 }
 .credits cite { font-style: italic; }
 
