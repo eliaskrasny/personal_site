@@ -108,49 +108,34 @@ body {
 /* Touch screens (phones, tablets). Safari on iPhone shows the page itself
    behind its status bar and search bar as long as nothing is pinned to the
    screen's edge (anything pinned turns them a flat color), and one flat
-   color, the html background, past the top and bottom of the page. So the
-   painting is part of the page and scrolls with it like everything else
-   (smooth, and it bounces with the page), at least a screen tall; and it
-   fades into that same sky color at the top and the very end of the page,
-   so going past either end shows mist rather than a block. (Holding the
-   painting still while the page scrolled made it jump at the ends and
-   when Safari's search bar resized, so it doesn't do that.) */
+   color, the html background, past the top and bottom of the page. So:
+   - the painting is the page's own background, exactly as tall as the page,
+     and scrolls with it (holding it still made it jump);
+   - it fades into the painting's sky color at the top of the page and its
+     garden-path color at the very bottom, and the script at the end of
+     index.html sets the color Safari shows past the page to match: sky near
+     the top, garden near the bottom. */
 @media (hover: none) and (pointer: coarse) {
   html { background: var(--sky); }
-  body { position: relative; }
-  .painting-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    overflow: clip;
-    pointer-events: none;
-  }
-  .painting-wrap::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 7rem;
-    background: linear-gradient(to bottom, transparent, var(--sky));
-  }
-  .painting {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    height: auto;
+  .painting-wrap { display: none; }
+  html body .page {
     min-height: 100vh;
     min-height: 100lvh;
+    background-color: #8d9a72;
     background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3.5rem),
+      linear-gradient(to bottom, var(--sky), transparent 3rem),
+      linear-gradient(to top, var(--soil), transparent 3rem),
       url("images/garden.jpg");
+    background-size: auto, auto, cover;
+    background-position: 0 0, 0 0, 50% 0;
+    background-repeat: no-repeat;
   }
-  html body .page { min-height: 100vh; min-height: 100lvh; }
 }
 @media (hover: none) and (pointer: coarse) and (max-width: 56rem) and (orientation: portrait) {
-  .painting {
+  html body .page {
     background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3.5rem),
+      linear-gradient(to bottom, var(--sky), transparent 3rem),
+      linear-gradient(to top, var(--soil), transparent 3rem),
       url("images/garden-phone.jpg");
   }
 }
@@ -659,7 +644,14 @@ body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
   body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
   body.map-blend[data-view="travels"] .tagline { display: none; }
   body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
-  body.map-blend[data-view="travels"] .panel::before { top: -4rem; height: 14rem; }
+  /* The haze stays behind the name and tabs and ends right below them:
+     no blur over the map. */
+  html body.map-blend[data-view="travels"] .panel::before {   /* "html": wins over the Travels rule below */
+    top: -4rem;
+    bottom: auto;
+    height: calc(4rem + var(--head-h, 6.5rem));
+    --fade-v: linear-gradient(to bottom, transparent, #000 3rem, #000 calc(100% - 0.75rem), transparent);
+  }
   /* On a small screen: the painting shows straight through the sea, and
      the side fades stay narrow so the coasts aren't lost in them. */
   body.map-blend .map {
