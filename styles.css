@@ -113,8 +113,8 @@ body {
      animation (or the script at the end of index.html) moves it back by the
      same amount, so it looks still;
    - past the page's ends Safari shows the painting's own sky color, and the
-     painting fades softly into that color at its top and bottom edges, so
-     those strips read as more sky rather than as blocks;
+     painting fades softly into that color at the top of the page and at the
+     very end of the page, so those strips read as more sky, not as blocks;
    - the page is at least the full screen tall, so the painting is never cut
      short (the credit is at its foot: scroll down to it). */
 @media (hover: none) and (pointer: coarse) {
@@ -127,6 +127,17 @@ body {
     overflow: clip;
     pointer-events: none;
   }
+  /* Wherever the page ends, the painting fades into the same sky color
+     Safari shows past it, so going past the end shows mist, not a block. */
+  .painting-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7rem;
+    background: linear-gradient(to bottom, transparent, var(--sky));
+  }
   .painting {
     position: absolute;
     top: 0;
@@ -134,7 +145,7 @@ body {
     height: 100lvh;
     will-change: transform;
     background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3.5rem, transparent calc(100% - 5rem), var(--sky)),
+      linear-gradient(to bottom, var(--sky), transparent 3.5rem),
       url("images/garden.jpg");
   }
   @supports (animation-timeline: scroll()) {
@@ -148,7 +159,7 @@ body {
 @media (hover: none) and (pointer: coarse) and (max-width: 56rem) and (orientation: portrait) {
   .painting {
     background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3.5rem, transparent calc(100% - 5rem), var(--sky)),
+      linear-gradient(to bottom, var(--sky), transparent 3.5rem),
       url("images/garden-phone.jpg");
   }
 }
