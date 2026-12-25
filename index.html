@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612251130">
+  <link rel="stylesheet" href="styles.css?v=202612251215">
 
 </head>
 
@@ -326,44 +326,39 @@
 
       render(wanted(), false);
 
-      /* Where each view opens. Computers: the top (opening the site at a
-         #view link shouldn't scroll past the name either). Phones and
-         tablets: --bleed down from the top (see "Touch screens" in
-         styles.css), so Safari on iPhone shows the painting behind its
-         clock and search bar right away instead of a flat color. */
-      var page = document.querySelector(".page");
+      /* Computers: opening the site at a #view link shouldn't scroll past
+         the name. Phones and tablets: the page itself is held --rest down
+         from its top and never moves (see "Touch screens" in styles.css),
+         so Safari on iPhone shows the still painting behind its clock and
+         search bar; only the words scroll, inside <body>. */
       var root = document.documentElement;
       var touch = window.matchMedia("(hover: none) and (pointer: coarse)");
-      function start() {
-        return touch.matches ? parseFloat(getComputedStyle(page).getPropertyValue("--bleed")) || 0 : 0;
-      }
-      function toStart() { window.scrollTo(0, start()); colorEnds(); }
-      /* Past the very top Safari shows sky, past the very bottom the garden
-         path: one html color, swapped halfway down, where neither end is on
-         screen. */
-      function colorEnds() {
-        if (!touch.matches) { root.style.backgroundColor = ""; return; }
-        var max = root.scrollHeight - window.innerHeight;
-        var c = window.scrollY > max / 2 ? "#675b38" : "#afbcb0";
-        if (root.style.backgroundColor !== c) root.style.backgroundColor = c;
+      function hold() {
+        if (!touch.matches) return;
+        var rest = parseFloat(getComputedStyle(root).getPropertyValue("--rest")) || 0;
+        if (Math.abs(window.scrollY - rest) > 0.5) window.scrollTo(0, rest);
       }
       if ((location.hash || touch.matches) && "scrollRestoration" in history) {
         history.scrollRestoration = "manual";
       }
-      if (location.hash || touch.matches) {
-        toStart();
-        window.addEventListener("load", toStart);
+      if (touch.matches) {
+        hold();
+        window.addEventListener("load", hold);
+        window.addEventListener("resize", hold);
+        window.addEventListener("pageshow", hold);
+        /* Anything that nudges the page (focus, find in page) goes back. */
+        window.addEventListener("scroll", hold, { passive: true });
+        /* A new view starts at the name. */
+        document.addEventListener("viewchange", function () { body.scrollTop = 0; });
+      } else if (location.hash) {
+        window.scrollTo(0, 0);
+        window.addEventListener("load", function () { window.scrollTo(0, 0); });
       }
-      window.addEventListener("pageshow", function (e) { if (e.persisted && touch.matches) toStart(); });
-      window.addEventListener("scroll", colorEnds, { passive: true });
-      window.addEventListener("resize", colorEnds);
-      /* A new view opens at its start, too. */
-      document.addEventListener("viewchange", function () { if (touch.matches) toStart(); });
     })();
   </script>
 
-  <script src="travels/places.js?v=202612251130"></script>
-  <script src="travels/trips.js?v=202612251130"></script>
-  <script src="travels/map.js?v=202612251130"></script>
+  <script src="travels/places.js?v=202612251215"></script>
+  <script src="travels/trips.js?v=202612251215"></script>
+  <script src="travels/map.js?v=202612251215"></script>
 </body>
 </html>

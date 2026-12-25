@@ -107,61 +107,50 @@ body {
 
 /* Touch screens (phones, tablets). What Safari on iPhone does (measured
    from real iPhone screen recordings):
-   - it shows the page itself behind its status bar and its search bar, as
-     long as nothing is pinned to the screen's edge (anything pinned turns
-     them a flat color) and the page isn't at its very top or very bottom;
-   - at the very top it shows one flat color behind the clock, and at the
-     very bottom one flat color under the search bar: the html background.
-   So:
-   - the painting is the page's own background and scrolls with it, nothing
-     pinned and nothing held still;
-   - the page has --bleed of painting above and below its words, and opens
-     scrolled down by --bleed (index.html), so the painting is behind the
-     clock and the search bar from the start; the words still start just
-     below the clock (--bar);
-   - only by pushing all the way to an end does the flat color show: the
-     painting fades into it there (sky at the top, garden path at the
-     bottom), and index.html swaps the html color halfway down the page,
-     where neither end is on screen;
-   - the page doesn't bounce past its ends. */
+   - it shows the page itself behind its clock and its search bar, as long
+     as nothing is pinned to the screen's edge (anything pinned turns them a
+     flat color) and the page isn't at its very top or very bottom (there it
+     shows one flat color instead).
+   So the page itself never moves:
+   - the painting is the page's background, a little taller than the screen,
+     and index.html holds the page --rest down from its top, so the painting
+     is behind the clock and the search bar and stays put; the page can't be
+     scrolled by hand;
+   - the words scroll on their own, inside <body>, from just under the top
+     of the screen to just past the bottom, and only when they don't all fit:
+     no further up than the name and no further down than the credit, with
+     no bounce. */
 @media (hover: none) and (pointer: coarse) {
   html {
-    background: var(--sky);
-    overscroll-behavior-y: none;
+    --rest: 96px;                           /* how far down the page is held */
+    --bar: 60px;                            /* room for the clock above the words */
+    --below: 80px;                          /* room for the search bar below them */
+    overflow: hidden;
+    padding: calc(var(--rest) - var(--bar)) 0 40px;
+    background: #8d9a72 url("images/garden.jpg") 50% 0 / cover no-repeat;
+  }
+  body {
+    height: calc(100vh + var(--bar) + var(--below));
+    height: calc(100svh + var(--bar) + var(--below));
+    padding: var(--bar) 0 var(--below);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
   }
   .painting-wrap { display: none; }
-  /* Keep the credit and the trip card above Safari's search bar. */
-  html body .credits { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.25rem); }
-  html body.map-blend .map-card.is-docked { bottom: 4.25rem; }
+  /* The words fill the scrolling area, so the credit sits at its bottom. */
   html body .page {
-    --bleed: 96px;                          /* painting past each end of the words */
-    --bar: 56px;                            /* room for the clock above the words */
-    border-top: calc(var(--bleed) + var(--bar)) solid transparent;
-    border-bottom: var(--bleed) solid transparent;
-    min-height: calc(100vh + 2 * var(--bleed) + var(--bar));
-    min-height: calc(100lvh + 2 * var(--bleed) + var(--bar));
+    min-height: 100%;
     /* Clip the soft light's sides only: clipping all round would cut it off
-       with a hard edge where the words' area meets the painting above. */
+       with a hard edge above the words. */
     overflow: visible;
     overflow-x: clip;
-    background-color: #8d9a72;
-    background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3rem),
-      linear-gradient(to top, var(--soil), transparent 3rem),
-      url("images/garden.jpg");
-    background-origin: border-box;
-    background-size: auto, auto, cover;
-    background-position: 0 0, 0 0, 50% 0;
-    background-repeat: no-repeat;
   }
+  html body .credits { padding-bottom: 1rem; }
+  html body.map-blend .map-card.is-docked { bottom: 4.25rem; }
 }
 @media (hover: none) and (pointer: coarse) and (max-width: 56rem) and (orientation: portrait) {
-  html body .page {
-    background-image:
-      linear-gradient(to bottom, var(--sky), transparent 3rem),
-      linear-gradient(to top, var(--soil), transparent 3rem),
-      url("images/garden-phone.jpg");
-  }
+  html { background-image: url("images/garden-phone.jpg"); }
 }
 
 
