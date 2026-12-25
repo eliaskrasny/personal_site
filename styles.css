@@ -708,11 +708,13 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
   body.map-blend[data-view="travels"] .tagline { display: none; }
   body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
   /* The same light haze as the other pages, over the whole screen, map
-     included, fading out softly above and below. */
+     included: fading in softly at the top and reaching all the way down
+     past the credit, under Safari's search bar, to the bottom edge. */
   body.map-blend[data-view="travels"] .panel::before {
     top: -3.5rem;
-    bottom: -3.5rem;
+    bottom: -7rem;
     height: auto;
+    --fade-v: linear-gradient(to bottom, transparent, #000 3.5rem);
   }
   /* On a small screen: the painting shows straight through the sea, and
      the side fades stay narrow so the coasts aren't lost in them. */
