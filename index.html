@@ -44,11 +44,7 @@
 <body class="map-blend">
   <!-- The painting, fixed behind everything. The words sit on a lightly
        blurred, rounded panel in the middle of it. -->
-  <div class="painting" aria-hidden="true"></div>
-  <!-- Thin strips that hand Safari on iPhone the painting's edge colors for
-       the areas behind the clock and the search bar (see styles.css). -->
-  <div class="bar-tint bar-tint--top" aria-hidden="true"></div>
-  <div class="bar-tint bar-tint--bottom" aria-hidden="true"></div>
+  <div class="painting-wrap" aria-hidden="true"><div class="painting"></div></div>
 
   <div class="page">
     <div class="col panel">
@@ -345,5 +341,45 @@
   <script src="travels/places.js"></script>
   <script src="travels/trips.js"></script>
   <script src="travels/map.js"></script>
+  <!-- Touch screens: keep the painting still without pinning it (see "Touch
+       screens" in styles.css), and open each page scrolled down by --lift so
+       Safari on iPhone shows the painting behind its status bar right away. -->
+  <script>
+    (function () {
+      if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+      var root = document.documentElement;
+      var painting = document.querySelector(".painting");
+      var sky = "#afbcb0", soil = "#675b38";
+      var lift = function () { return parseFloat(getComputedStyle(root).getPropertyValue("--lift")) || 0; };
+      var follows = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()");
+      var max = 0;
+
+      function measure() {
+        max = Math.max(0, root.scrollHeight - window.innerHeight);
+        root.style.setProperty("--max-scroll", max + "px");
+        onScroll();
+      }
+      function onScroll() {
+        var y = window.scrollY;
+        /* Browsers without scroll-linked animations: move it by hand. */
+        if (!follows && painting) painting.style.transform = "translateY(" + y + "px)";
+        /* What Safari shows past the end of the page: sky at the top, the
+           garden path at the bottom, the painting's own edge colors. */
+        var c = y > max / 2 && y > max - 40 ? soil : sky;
+        if (root.style.backgroundColor !== c) root.style.backgroundColor = c;
+      }
+      function toStart() { window.scrollTo(0, lift()); measure(); }
+
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", measure);
+      if (window.visualViewport) visualViewport.addEventListener("resize", measure);
+      if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
+      document.addEventListener("viewchange", function () { requestAnimationFrame(toStart); });
+      window.addEventListener("load", toStart);
+      window.addEventListener("pageshow", function (e) { if (e.persisted) toStart(); });
+      toStart();
+    })();
+  </script>
 </body>
 </html>

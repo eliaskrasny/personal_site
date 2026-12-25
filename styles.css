@@ -34,6 +34,7 @@
 
   --col: 38rem;
   --pad-x: clamp(1.25rem, 5vw, 2.5rem);
+  --lift: 80px;                             /* see "Touch screens" below */
 }
 
 /* --------------------------------------------------------------------------
@@ -105,39 +106,54 @@ body {
   }
 }
 
-/* Touch screens (phones, tablets). Safari on iPhone always fills the strip
-   behind the clock and the strip behind its search bar with one flat color,
-   taken from whatever is pinned to that edge of the page. So two thin pinned
-   strips (in index.html) give it the painting's own edge colors, the sky at
-   the top and the garden path at the bottom, and the painting fades into
-   those same colors, so it reads as one picture running under the bars. */
-.bar-tint { display: none; }
+/* Touch screens (phones, tablets). Safari on iPhone paints its status bar
+   and search bar one flat color whenever something is pinned to the screen's
+   edge, but shows the page itself behind them when nothing is. So here the
+   painting isn't pinned: it scrolls with the page and is moved back by the
+   same amount as you scroll (a scroll-linked animation, or the script at the
+   end of index.html), so it looks still. It reaches 70px past the top and
+   bottom of the screen to fill the space behind the bars. Each page also
+   opens scrolled down by --lift, so there's page (and painting) behind the
+   status bar from the start; above and below the page Safari shows the
+   html background, which the script sets to the painting's edge colors. */
 @media (hover: none) and (pointer: coarse) {
-  .bar-tint {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    height: 12px;
-    z-index: 40;
+  html { background: var(--sky); }
+  body { position: relative; padding-top: var(--lift); }
+  .painting-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: clip;
     pointer-events: none;
   }
-  .bar-tint--top { top: 0; background: var(--sky); }
-  .bar-tint--bottom { bottom: 0; background: var(--soil); }
   .painting {
-    height: auto;
-    bottom: 0;
-    background-image:
-      linear-gradient(to bottom, var(--sky) 12px, transparent 4.5rem, transparent calc(100% - 4.5rem), var(--soil) calc(100% - 12px)),
-      url("images/garden.jpg");
+    position: absolute;
+    top: -70px;
+    height: calc(100vh + 140px);
+    height: calc(100lvh + 140px);
+    will-change: transform;
+  }
+  @supports (animation-timeline: scroll()) {
+    .painting {
+      animation: painting-stays linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+  /* Room below the credits too, so the page doesn't end at the screen's edge.
+     ("html body" so these win over the plain .page rules further down.) */
+  html body .page {
+    min-height: calc(100vh + var(--lift));
+    min-height: calc(100svh + var(--lift));
+    padding-bottom: var(--lift);
+  }
+  html body.map-blend[data-view="travels"] .page {
+    height: calc(100vh + var(--lift));
+    height: calc(100svh + var(--lift));
   }
 }
-@media (hover: none) and (pointer: coarse) and (max-width: 56rem) and (orientation: portrait) {
-  .painting {
-    background-image:
-      linear-gradient(to bottom, var(--sky) 12px, transparent 4.5rem, transparent calc(100% - 4.5rem), var(--soil) calc(100% - 12px)),
-      url("images/garden-phone.jpg");
-  }
+@keyframes painting-stays {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--max-scroll, 0px)); }
 }
 
 
