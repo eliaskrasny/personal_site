@@ -212,7 +212,7 @@ body {
   gap: 0.15rem 1rem;
   font-size: 0.75rem;
   line-height: 1.3;
-  color: var(--text-muted);
+  color: #f3eedf;                           /* light: it sits over the dark bottom of the painting */
 }
 /* Each credit is plain text with a small, soft blur behind it that fades
    out at its edges (no pill). */
@@ -251,8 +251,6 @@ body {
     pointer-events: none;
   }
   .credits > span { pointer-events: auto; }
-  /* Pinned over the dark bottom of the painting: light letters. */
-  .credits { color: #f3eedf; }
 }
 .credits cite { font-style: italic; }
 
@@ -633,37 +631,6 @@ body[data-view="travels"] { --col: 62rem; }
 
 /* Fit the Travels page to the screen instead of scrolling. */
 body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
-@media (max-width: 40rem) {
-  /* On phones: drop the how-to line and keep trip cards short, so the
-     map keeps as much of the screen as it can. */
-  body.map-blend .travels__hint { display: none; }
-  body.map-blend .map-card.is-trip.is-docked { max-height: 46%; }
-  /* A short header (name and tabs only) so the map gets most of the screen. */
-  body.map-blend[data-view="travels"] .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
-  body.map-blend[data-view="travels"] .panel { padding-top: 0.75rem; }
-  body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
-  body.map-blend[data-view="travels"] .tagline { display: none; }
-  body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
-  /* The haze stays behind the name and tabs and ends right below them:
-     no blur over the map. */
-  html body.map-blend[data-view="travels"] .panel::before {   /* "html": wins over the Travels rule below */
-    top: -4rem;
-    bottom: auto;
-    height: calc(4rem + var(--head-h, 6.5rem));
-    --fade-v: linear-gradient(to bottom, transparent, #000 3rem, #000 calc(100% - 0.75rem), transparent);
-  }
-  /* On a small screen: the painting shows straight through the sea, and
-     the side fades stay narrow so the coasts aren't lost in them. */
-  body.map-blend .map {
-    --fade-x: 0.9rem;
-    --fade-y: 1.25rem;
-    min-height: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  body.map-blend .map__grat { stroke-opacity: 0.1; }
-}
 body.map-blend[data-view="travels"] .panel,
 body.map-blend[data-view="travels"] main,
 body.map-blend[data-view="travels"] #travels,
@@ -713,6 +680,40 @@ body.map-blend .map__controls { top: calc(var(--fade-y) + 0.4rem); right: var(--
 body.map-blend .map-card.is-side { top: calc(var(--fade-y) + 0.4rem); left: var(--edge); max-height: calc(100% - 2 * var(--fade-y) - 0.8rem); }
 body.map-blend .map-card.is-docked { left: var(--edge); right: var(--edge); bottom: calc(var(--fade-y) + 0.2rem); }
 body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
+
+/* Phones. These come after the blended-map rules above so they win over
+   them (same selectors, so the later rule wins). */
+@media (max-width: 40rem) {
+  /* On phones: drop the how-to line and keep trip cards short, so the
+     map keeps as much of the screen as it can. */
+  body.map-blend .travels__hint { display: none; }
+  body.map-blend .map-card.is-trip.is-docked { max-height: 46%; }
+  /* A short header (name and tabs only) so the map gets most of the screen. */
+  body.map-blend[data-view="travels"] .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+  body.map-blend[data-view="travels"] .panel { padding-top: 0.75rem; }
+  body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
+  body.map-blend[data-view="travels"] .tagline { display: none; }
+  body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
+  /* The haze stays behind the name and tabs and ends right below them:
+     no blur over the map. */
+  body.map-blend[data-view="travels"] .panel::before {
+    top: -4rem;
+    bottom: auto;
+    height: calc(4rem + var(--head-h, 6.5rem));
+    --fade-v: linear-gradient(to bottom, transparent, #000 3rem, #000 calc(100% - 0.75rem), transparent);
+  }
+  /* On a small screen: the painting shows straight through the sea, and
+     the side fades stay narrow so the coasts aren't lost in them. */
+  body.map-blend .map {
+    --fade-x: 0.9rem;
+    --fade-y: 1.25rem;
+    min-height: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body.map-blend .map__grat { stroke-opacity: 0.1; }
+}
 
 .visually-hidden {
   position: absolute;
