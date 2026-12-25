@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612250036">
+  <link rel="stylesheet" href="styles.css?v=202612250058">
 
 </head>
 
@@ -45,6 +45,11 @@
   <!-- The painting, fixed behind everything. The words sit on a lightly
        blurred, rounded panel in the middle of it. -->
   <div class="painting-wrap" aria-hidden="true"><div class="painting"></div></div>
+  <!-- Touch screens: thin strips pinned to the top and bottom of the screen,
+       which Safari on iPhone takes the colors of its status bar and search
+       bar from: sky at the top, garden path at the bottom (see styles.css). -->
+  <div class="bar-tint bar-tint--top" aria-hidden="true"></div>
+  <div class="bar-tint bar-tint--bottom" aria-hidden="true"></div>
 
   <div class="page">
     <div class="col panel">
@@ -338,25 +343,8 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612250036"></script>
-  <script src="travels/trips.js?v=202612250036"></script>
-  <script src="travels/map.js?v=202612250036"></script>
-  <!-- Touch screens: the color Safari shows past the top and bottom of the
-       page matches the painting's edge there (see "Touch screens" in styles.css). -->
-  <script>
-    (function () {
-      if (!window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
-      var root = document.documentElement, sky = "#afbcb0", soil = "#675b38";
-      function update() {
-        var max = root.scrollHeight - window.innerHeight, y = window.scrollY;
-        var c = y > 0 && y > max / 2 ? soil : sky;
-        if (root.style.backgroundColor !== c) root.style.backgroundColor = c;
-      }
-      window.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
-      document.addEventListener("viewchange", update);
-      update();
-    })();
-  </script>
+  <script src="travels/places.js?v=202612250058"></script>
+  <script src="travels/trips.js?v=202612250058"></script>
+  <script src="travels/map.js?v=202612250058"></script>
 </body>
 </html>
