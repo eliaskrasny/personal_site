@@ -13,10 +13,10 @@
   --mist:       rgba(253, 250, 242, 0.5);   /* light haze inside the blur */
   --glow:       rgba(253, 250, 242, 0.85);  /* soft halo behind letters */
   --veil:       transparent;                /* tint over the sharp painting */
-  --ink:        #1d3527;                    /* the big name: deep garden green */
-  --text:       #1d1b14;
-  --text-muted: #3f3b2f;
-  --text-faint: #575140;
+  --ink:        #111111;                    /* the big name */
+  --text:       #111111;                    /* plain black letters, no glow */
+  --text-muted: #2a2a2a;
+  --text-faint: #444444;
   --rule:       rgba(60, 52, 30, 0.28);
   --accent:     #1b4dbb;
   --underline:  rgba(29, 27, 20, 0.42);
@@ -103,6 +103,24 @@ body {
   }
 }
 
+/* Touch screens (phones, tablets): Safari paints its status bar and toolbar
+   a flat color taken from anything pinned to the screen edge, so the painting
+   isn't pinned there. The page itself stays still with the painting on it,
+   and the words scroll inside it instead, which lets Safari show the
+   painting under its bars. */
+@media (hover: none) and (pointer: coarse) {
+  html { height: 100%; overflow: hidden; }
+  body { height: 100%; position: relative; }   /* the painting may reach past it, under the toolbar */
+  .painting { position: absolute; }
+  .page {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 
 /* --------------------------------------------------------------------------
    Layout
@@ -123,7 +141,6 @@ body {
   flex-direction: column;
   overflow-x: clip;                         /* the soft blur reaches past the screen edge on phones */
   padding-top: max(clamp(1rem, 7vh, 4.5rem), calc(env(safe-area-inset-top, 0px) + 0.75rem));
-  text-shadow: 0 0 10px var(--glow), 0 0 2px var(--glow);
 }
 
 .intro { margin-bottom: 1.9rem; }
@@ -554,15 +571,15 @@ body.map-blend[data-view="travels"] .page { height: 100vh; height: 100svh; }
   body.map-blend[data-view="travels"] .tagline { display: none; }
   body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
   body.map-blend[data-view="travels"] .panel::before { top: -4rem; height: 14rem; }
-  /* On a small screen the flowers behind the sea are busy: calm them more,
-     and keep the side fades narrow so the coasts aren't lost in them. */
+  /* On a small screen: the painting shows straight through the sea, and
+     the side fades stay narrow so the coasts aren't lost in them. */
   body.map-blend .map {
     --fade-x: 0.9rem;
     --fade-y: 1.25rem;
     min-height: 0;
-    background: rgba(253, 250, 242, 0.24);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   body.map-blend .map__grat { stroke-opacity: 0.1; }
 }

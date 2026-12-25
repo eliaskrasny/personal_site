@@ -329,8 +329,13 @@
       /* Opening the site at a #view link shouldn't scroll past the name either. */
       if (location.hash && "scrollRestoration" in history) {
         history.scrollRestoration = "manual";
-        window.scrollTo(0, 0);
-        window.addEventListener("load", function () { window.scrollTo(0, 0); });
+        var toTop = function () {
+          window.scrollTo(0, 0);
+          var page = document.querySelector(".page");   // the scroller on touch screens
+          if (page) page.scrollTop = 0;
+        };
+        toTop();
+        window.addEventListener("load", toTop);
       }
     })();
   </script>
