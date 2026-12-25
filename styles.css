@@ -13,6 +13,8 @@
   --mist:       rgba(253, 250, 242, 0.5);   /* light haze inside the blur */
   --glow:       rgba(253, 250, 242, 0.85);  /* soft halo behind letters */
   --veil:       transparent;                /* tint over the sharp painting */
+  --sky:        #afbcb0;                    /* the painting's top edge */
+  --soil:       #675b38;                    /* the painting's bottom edge */
   --ink:        #111111;                    /* the big name */
   --text:       #111111;                    /* plain black letters, no glow */
   --text-muted: #2a2a2a;
@@ -60,7 +62,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* The painting's sky, for any strip of screen the painting doesn't reach
    (behind a phone's status bar or toolbar, or when the page bounces). */
-html { background: #b2c2b8; }
+html { background: var(--sky); }
 
 body {
   margin: 0;
@@ -103,21 +105,38 @@ body {
   }
 }
 
-/* Touch screens (phones, tablets): Safari paints its status bar and toolbar
-   a flat color taken from anything pinned to the screen edge, so the painting
-   isn't pinned there. The page itself stays still with the painting on it,
-   and the words scroll inside it instead, which lets Safari show the
-   painting under its bars. */
+/* Touch screens (phones, tablets). Safari on iPhone always fills the strip
+   behind the clock and the strip behind its search bar with one flat color,
+   taken from whatever is pinned to that edge of the page. So two thin pinned
+   strips (in index.html) give it the painting's own edge colors, the sky at
+   the top and the garden path at the bottom, and the painting fades into
+   those same colors, so it reads as one picture running under the bars. */
+.bar-tint { display: none; }
 @media (hover: none) and (pointer: coarse) {
-  html { height: 100%; overflow: hidden; }
-  body { height: 100%; position: relative; }   /* the painting may reach past it, under the toolbar */
-  .painting { position: absolute; }
-  .page {
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+  .bar-tint {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 12px;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .bar-tint--top { top: 0; background: var(--sky); }
+  .bar-tint--bottom { bottom: 0; background: var(--soil); }
+  .painting {
+    height: auto;
+    bottom: 0;
+    background-image:
+      linear-gradient(to bottom, var(--sky) 12px, transparent 4.5rem, transparent calc(100% - 4.5rem), var(--soil) calc(100% - 12px)),
+      url("images/garden.jpg");
+  }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 56rem) and (orientation: portrait) {
+  .painting {
+    background-image:
+      linear-gradient(to bottom, var(--sky) 12px, transparent 4.5rem, transparent calc(100% - 4.5rem), var(--soil) calc(100% - 12px)),
+      url("images/garden-phone.jpg");
   }
 }
 
@@ -139,7 +158,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  overflow-x: clip;                         /* the soft blur reaches past the screen edge on phones */
+  overflow: clip;                           /* the soft blur reaches past the page: don't scroll to it */
   padding-top: max(clamp(1rem, 7vh, 4.5rem), calc(env(safe-area-inset-top, 0px) + 0.75rem));
 }
 
@@ -210,10 +229,7 @@ body {
 @media screen and (hover: hover) {
   html { scrollbar-width: none; }
   html::-webkit-scrollbar { display: none; }
-  .page {
-    overflow: clip;
-    padding-bottom: 2.75rem;                /* room for the credits */
-  }
+  .page { padding-bottom: 2.75rem; }      /* room for the credits */
   .credits {
     position: fixed;
     left: 0;
@@ -303,11 +319,20 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
   .tabs { gap: 0.25rem 1.1rem; }
   /* A lighter veil on small screens, so more of the painting comes through
      while the words stay readable (they also have a soft glow). */
-  .panel::before {
+  /* Instead of an oval (which a tall, narrow screen stretches), a veil
+     across the whole width of the screen that fades out softly above and
+     below, ending before the credits so nothing cuts it off. */
+  .panel::before,
+  body[data-view="home"] .panel::before {
+    inset: -3.5rem calc(50% - 50vw - 1rem);
     background: rgba(253, 250, 242, 0.38);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
+    --fade-v: linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
+    -webkit-mask-image: var(--fade-v);
+    mask-image: var(--fade-v);
   }
+  body[data-view="home"] .panel::before { background: rgba(253, 250, 242, 0.28); }
   .tabs__more,
   .credits__more,
   .credits__copy { display: none; }
@@ -465,9 +490,22 @@ section { margin-top: 1.9rem; }
 .go:hover { text-decoration: underline; text-decoration-color: var(--underline); }
 .go__arrow {
   display: inline-block;
-  margin-left: 0.1rem;
-  font-size: 0.8em;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.2rem;
+  vertical-align: 0.05em;
   color: var(--text-faint);
+  background: currentColor;
+  /* a thin arrow; iPhones would otherwise show the arrow character as an emoji */
+  -webkit-mask: var(--arrow) center / contain no-repeat;
+  mask: var(--arrow) center / contain no-repeat;
+}
+.go__arrow--out {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9 9 3M4.5 3H9v4.5'/%3E%3C/svg%3E");
+}
+.go__arrow--in {
+  width: 0.8em;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6h12M10 2.5 14 6l-4 3.5'/%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion: no-preference) {
   .go__arrow { transition: transform 150ms ease; }

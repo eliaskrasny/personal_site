@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://eliaskrasny.com/">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#b2c2b8">
+  <meta name="theme-color" content="#afbcb0">
 
   <!-- Social preview. -->
   <meta property="og:type" content="website">
@@ -45,6 +45,10 @@
   <!-- The painting, fixed behind everything. The words sit on a lightly
        blurred, rounded panel in the middle of it. -->
   <div class="painting" aria-hidden="true"></div>
+  <!-- Thin strips that hand Safari on iPhone the painting's edge colors for
+       the areas behind the clock and the search bar (see styles.css). -->
+  <div class="bar-tint bar-tint--top" aria-hidden="true"></div>
+  <div class="bar-tint bar-tint--bottom" aria-hidden="true"></div>
 
   <div class="page">
     <div class="col panel">
@@ -144,12 +148,12 @@
             <!-- Short interests run together on one line. A small arrow marks the
                  ones that go somewhere (↗ leaves the site, → opens a tab here). -->
             <ul class="likes">
-              <li><a class="go" href="https://www.instagram.com/eliaskrasnyphoto/">Photography <span class="go__arrow" aria-hidden="true">&nearr;</span></a></li>
+              <li><a class="go" href="https://www.instagram.com/eliaskrasnyphoto/">Photography <span class="go__arrow go__arrow--out" aria-hidden="true"></span></a></li>
               <li>Running and cycling</li>
               <li>Thrifting</li>
               <li>The Tour de France</li>
               <li>Collecting records</li>
-              <li><a class="go" href="#travels">Traveling <span class="go__arrow" aria-hidden="true">&rarr;</span></a></li>
+              <li><a class="go" href="#travels">Traveling <span class="go__arrow go__arrow--in" aria-hidden="true"></span></a></li>
               <li>The Minute Cryptic</li>
               <li>TV</li>
               <li>Trying new food</li>
@@ -331,8 +335,6 @@
         history.scrollRestoration = "manual";
         var toTop = function () {
           window.scrollTo(0, 0);
-          var page = document.querySelector(".page");   // the scroller on touch screens
-          if (page) page.scrollTop = 0;
         };
         toTop();
         window.addEventListener("load", toTop);
