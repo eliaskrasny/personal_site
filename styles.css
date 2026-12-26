@@ -350,22 +350,63 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
     justify-content: space-between;
     font-size: min(1.1rem, calc((100vw - 7.25rem) / 14.6));
   }
-  /* A lighter veil on small screens, so more of the painting comes through
-     while the words stay readable (they also have a soft glow). */
-  /* Instead of an oval (which a tall, narrow screen stretches), a veil
-     across the whole width of the screen that fades out softly above and
-     below, ending before the credits so nothing cuts it off. */
+  /* A lighter veil on small screens: across the whole width of the screen
+     (an oval would stretch on a tall, narrow screen), fading out softly
+     above and below the words, ending before the credits.
+     iPhones drop or flicker a faded blur as tall as the long Music page (or
+     any page zoomed in), so it's built from pieces where only short ones fade:
+     - .panel::before: the blur behind the words, a plain box with no fade;
+     - .intro::before and .words__foot::before: the blur's fades above and
+       below, laid over its ends and fading out over them too, so no line
+       shows where they meet;
+     - .panel::after: the light tint over all of it, a plain gradient. */
+  .panel {
+    --veil-fade: 3.5rem;
+    --veil-over: 1.5rem;
+    --veil-tint: rgba(253, 250, 242, 0.38);
+  }
+  body[data-view="home"] .panel { --veil-tint: rgba(253, 250, 242, 0.28); }
   .panel::before,
+  .panel::after,
+  .intro::before,
+  .words__foot::before,
   body[data-view="home"] .panel::before {
-    inset: -3.5rem calc(50% - 50vw - 1rem);
-    background: rgba(253, 250, 242, 0.38);
+    content: "";
+    position: absolute;                     /* all four are placed in the panel */
+    z-index: -1;
+    left: calc(50% - 50vw - 1rem);
+    right: calc(50% - 50vw - 1rem);
+    pointer-events: none;
+    background: none;
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    --fade-v: linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
-    -webkit-mask-image: var(--fade-v);
-    mask-image: var(--fade-v);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  body[data-view="home"] .panel::before { background: rgba(253, 250, 242, 0.28); }
+  .panel::before,
+  body[data-view="home"] .panel::before { top: 0; bottom: 0; }
+  .intro::before,
+  .words__foot::before { height: calc(var(--veil-fade) + var(--veil-over)); }
+  .intro::before {
+    top: calc(-1 * var(--veil-fade));
+    --f: linear-gradient(to bottom, transparent, #000 var(--veil-fade), transparent);
+    -webkit-mask-image: var(--f);
+    mask-image: var(--f);
+  }
+  .words__foot::before {
+    top: calc(100% - var(--veil-over));
+    --f: linear-gradient(to top, transparent, #000 var(--veil-fade), transparent);
+    -webkit-mask-image: var(--f);
+    mask-image: var(--f);
+  }
+  .panel::after {
+    top: calc(-1 * var(--veil-fade));
+    bottom: calc(-1 * var(--veil-fade));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(to bottom, transparent, var(--veil-tint) var(--veil-fade),
+                var(--veil-tint) calc(100% - var(--veil-fade)), transparent);
+  }
   .tabs__more,
   .credits__more,
   .credits__copy { display: none; }
@@ -723,7 +764,14 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
     top: -3.5rem;
     bottom: calc(-1 * (var(--below, 0px) + var(--past, 7rem)));
     height: auto;
-    --fade-v: linear-gradient(to bottom, transparent, #000 3.5rem);
+  }
+  /* Phones: the fade above it is its own piece (see .panel::after). */
+  @media (max-width: 30rem) {
+    body.map-blend[data-view="travels"] .panel::before { top: 0; }
+    body.map-blend[data-view="travels"] .panel::after {
+      bottom: calc(-1 * (var(--below, 0px) + var(--past, 7rem)));
+      background: linear-gradient(to bottom, transparent, var(--veil-tint) var(--veil-fade));
+    }
   }
   /* On a small screen: the painting shows straight through the sea, and
      the side fades stay narrow so the coasts aren't lost in them. */
@@ -1066,6 +1114,8 @@ body[data-view="music"] { --col: 58rem; }
 }
 @media (min-width: 46rem) {
   .shelf { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .shelf > .artists { grid-column: 1; grid-row: 1; }
+  .shelf > .concerts { grid-column: 2; grid-row: 1; }
 }
 .shelf > section { margin-top: 1.9rem; }
 
@@ -1267,21 +1317,28 @@ body[data-view="music"] { --col: 58rem; }
 .pond__ripples .light { stroke: rgba(250, 248, 238, 0.55); }
 .pond__ripples .dark { stroke: rgba(36, 66, 84, 0.4); }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Gentle motion on computers only: the pads drift and the ripples come and
+   go (the whole ripple layer fades, so the brush filter is drawn once).
+   Phones keep the pond still, so scrolling past it stays smooth. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .pad { animation: pad-bob var(--dur) ease-in-out var(--delay) infinite alternate; }
   .pad__leaf { transition: transform 0.4s ease; }
-  .pond__ripples ellipse {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pond-ripple var(--dur, 11s) ease-in-out var(--delay, 0s) infinite alternate;
-  }
+  .pond__ripples { animation: pond-ripple 9s ease-in-out infinite alternate; }
   @keyframes pad-bob {
     from { transform: translate(-50%, -50%) translate(-0.4cqw, -0.3cqw) rotate(-2deg); }
     to   { transform: translate(-50%, -50%) translate(0.4cqw, 0.4cqw) rotate(2deg); }
   }
   @keyframes pond-ripple {
-    from { transform: scale(0.97); opacity: 0.6; }
-    to   { transform: scale(1.05); opacity: 1; }
+    from { opacity: 0.4; }
+    to   { opacity: 0.7; }
+  }
+}
+/* Touch screens: the pond's water is tinted, not blurred a second time over
+   the page's blur (two blurs stacked flicker on iPhones). */
+@media (hover: none) and (pointer: coarse) {
+  .pond__water {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 @media (hover: hover) {
@@ -1394,6 +1451,6 @@ body[data-view="music"] .credits__pond { display: inline; }
   .painting, #travels, #music { display: none; }
   .page { min-height: 0; padding-top: 0; text-shadow: none; }
   .panel { padding: 0; width: auto; }
-  .panel::before { display: none; }
+  .panel::before, .panel::after, .intro::before, .words__foot::before { display: none; }
   a { text-decoration: underline; }
 }
