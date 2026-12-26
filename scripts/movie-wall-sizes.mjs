@@ -23,9 +23,9 @@ new Function("document", "window", "getComputedStyle", hook)(fake, { addEventLis
 
 const sizes = {};
 for (let n = 3; n <= 11; n++) {
-  const spots = globalThis.__search(n);
-  if (!spots) { console.log("no layout for", n, "columns"); continue; }
-  sizes[n] = spots.map((s) => s[2]).join("");
+  const found = globalThis.__search(n);
+  if (!found) { console.log("no layout for", n, "columns"); continue; }
+  sizes[n] = found.join("");
   console.log(n, "columns:", sizes[n]);
 }
 const saved = "  var SAVED = {\n    ratings: " + JSON.stringify(stars.join(" ")) + ",\n    sizes: {\n" +
