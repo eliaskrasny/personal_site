@@ -343,7 +343,13 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
 }
 /* Phones: keep the tabs on one line and the credits to one small pill. */
 @media (max-width: 30rem) {
-  .tabs { gap: 0.25rem 1.1rem; }
+  /* All five tabs on one line, spread across the width; only on the
+     smallest phones does their text get a little smaller to fit. */
+  .tabs {
+    gap: 0.25rem 0.6rem;
+    justify-content: space-between;
+    font-size: min(1.1rem, calc((100vw - 7.25rem) / 14.6));
+  }
   /* A lighter veil on small screens, so more of the painting comes through
      while the words stay readable (they also have a soft glow). */
   /* Instead of an oval (which a tall, narrow screen stretches), a veil
@@ -1036,6 +1042,244 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
 .lightbox__cap { margin: 0; color: #f3eedf; font-style: italic; text-align: center; }
 
 /* --------------------------------------------------------------------------
+   Music: my playlists as lily pads on Monet's water (music/pond.js)
+   -------------------------------------------------------------------------- */
+
+/* The text column widens while the Music tab is open. */
+body[data-view="music"] { --col: 58rem; }
+
+.music__hint {
+  margin: 0 0 0.4rem;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.pond__list { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+/* Top artists, under the pond: centered, like a caption. */
+.artists { max-width: 40rem; margin: 0 auto; text-align: center; }
+.artists__list { font-size: 0.95rem; font-style: italic; color: var(--text-muted); }
+
+/* The pond: wide on a computer or tablet, sized to fit the screen under
+   the name and tabs; tall on a phone held upright, the full width of the
+   screen. (music/pond.js uses the same test to place the pads.) */
+.pond {
+  position: relative;
+  container-type: inline-size;
+  margin: 0 auto 1.5rem;
+  width: clamp(min(100%, 30rem), calc((100vh - 28.5rem) * 1.39), min(100%, 54rem));
+  width: clamp(min(100%, 30rem), calc((100svh - 28.5rem) * 1.39), min(100%, 54rem));
+  aspect-ratio: 25 / 18;
+}
+.pond[hidden] { display: none; }
+@media (max-aspect-ratio: 4 / 5) and (max-width: 40rem) {
+  .pond {
+    width: calc(100% + 2 * var(--pad-x));
+    margin-left: calc(-1 * var(--pad-x));
+    margin-bottom: 2.25rem;
+    aspect-ratio: 3 / 4.6;
+  }
+}
+
+.pond__water {
+  position: absolute;
+  inset: 2% 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 40% 35%, rgba(255, 255, 255, 0.35), transparent 45%),
+    radial-gradient(ellipse at center, rgba(96, 134, 164, 0.7), rgba(110, 146, 160, 0.5) 55%, transparent 70%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 71%);
+  mask-image: radial-gradient(ellipse at center, #000 55%, transparent 71%);
+}
+
+/* A pad: a patch of one of Monet's water-lily paintings, with an uneven,
+   brushy edge and a soft painted rim. The missing slice is just water: the
+   edge and shadow (the #pond-edge filter, on the leaf) follow the notch cut
+   out of the face inside it. */
+.pad {
+  position: absolute;
+  width: var(--size);
+  text-align: center;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.15;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.pad:hover { text-decoration: none; }
+.pad:focus-visible { outline: none; }
+.pad:focus-visible .pad__label { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.pad__leaf {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  filter: url(#pond-edge);
+}
+.pad__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #6f8a6a center / cover no-repeat;
+  -webkit-mask-image: conic-gradient(from var(--notch), transparent 0 28deg, #000 28.5deg);
+  mask-image: conic-gradient(from var(--notch), transparent 0 28deg, #000 28.5deg);
+}
+.pad__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.3cqw rgba(70, 104, 62, 0.5),
+    inset 0 0 1.4cqw 0.35cqw rgba(38, 66, 46, 0.4);
+}
+.pad__label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: clamp(0.78rem, 1.7cqw, 1rem);
+}
+/* Wide pond: each name on one line (there's room on either side). */
+.pad__label .pond__name { white-space: nowrap; }
+.pad__label .pond__count { display: block; font-size: 0.82em; color: var(--text-muted); }
+.pad--all .pad__label { font-size: clamp(0.95rem, 2.3cqw, 1.3rem); }
+.pad--all .pond__name { font-style: italic; }
+@media (max-aspect-ratio: 4 / 5) and (max-width: 40rem) {
+  .pad__label { font-size: max(0.8rem, 3.4cqw); }
+  .pad__label .pond__name { white-space: normal; }
+  .pad--all .pad__label { font-size: max(1rem, 4.4cqw); }
+}
+
+.pond__lily {                               /* water lilies, cut from Monet's Japanese Footbridge */
+  position: absolute;
+  width: clamp(2.6rem, 8cqw, 6rem);
+  aspect-ratio: 220 / 160;
+  transform: translate(-50%, -50%);
+  background: center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Ripples: a few faint, broken brush strokes on the water. */
+.pond__ripples {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.pond__ripples ellipse { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.pond__ripples .light { stroke: rgba(250, 248, 238, 0.55); }
+.pond__ripples .dark { stroke: rgba(36, 66, 84, 0.4); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pad { animation: pad-bob var(--dur) ease-in-out var(--delay) infinite alternate; }
+  .pad__leaf { transition: transform 0.4s ease; }
+  .pond__ripples ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pond-ripple var(--dur, 11s) ease-in-out var(--delay, 0s) infinite alternate;
+  }
+  @keyframes pad-bob {
+    from { transform: translate(-50%, -50%) translate(-0.4cqw, -0.3cqw) rotate(-2deg); }
+    to   { transform: translate(-50%, -50%) translate(0.4cqw, 0.4cqw) rotate(2deg); }
+  }
+  @keyframes pond-ripple {
+    from { transform: scale(0.97); opacity: 0.6; }
+    to   { transform: scale(1.05); opacity: 1; }
+  }
+}
+@media (hover: hover) {
+  .pad:hover .pad__leaf, .pad:focus-visible .pad__leaf { transform: scale(1.06) rotate(6deg); }
+}
+
+/* A playlist, opened: a card in the middle of the screen (never touching its
+   edges: on iPhones that would turn the clock and search bar a flat color). */
+.sheet {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: 50%;
+  width: min(calc(100vw - 1.5rem), 30rem);
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100svh - 8rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.1rem 1rem;
+  border-radius: 1rem;
+  background: rgba(253, 250, 242, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 20px 60px rgba(30, 35, 20, 0.35);
+  transform: translate(-50%, calc(-50% + 12px));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.3s ease, visibility 0s 0.3s;
+}
+.sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+.sheet-shade { display: none; }
+@media (hover: hover) {
+  .sheet-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgba(40, 50, 30, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
+  }
+  .sheet-shade.is-open { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
+}
+.sheet__top { display: flex; gap: 1rem; align-items: center; margin: 0 1.6rem 0.9rem 0; }
+.sheet__cover {
+  position: relative;
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #6f8a6a center / cover no-repeat;
+}
+.sheet__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sheet__cover img[hidden] { display: none; }
+.sheet__title { font-weight: 400; font-size: 1.8rem; line-height: 1.05; margin: 0 0 0.2rem; }
+.sheet__what { margin: 0; font-size: 0.95rem; color: var(--text-muted); }
+.sheet__link { font-size: 0.95rem; }
+.sheet__player iframe { display: block; width: 100%; height: 352px; border: 0; border-radius: 12px; }
+.sheet__close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.6rem;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.sheet__close:hover { color: var(--text); }
+.sheet__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+@media (max-width: 30rem) {
+  .sheet__cover { width: 4.75rem; }
+  .sheet__title { font-size: 1.5rem; }
+}
+
+/* The credit for the lily pads, only on the Music tab. */
+.credits__pond { display: none; }
+body[data-view="music"] .credits__pond { display: inline; }
+
+/* --------------------------------------------------------------------------
    Links
    -------------------------------------------------------------------------- */
 
@@ -1055,7 +1299,7 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
    -------------------------------------------------------------------------- */
 
 @media print {
-  .painting, #travels { display: none; }
+  .painting, #travels, #music { display: none; }
   .page { min-height: 0; padding-top: 0; text-shadow: none; }
   .panel { padding: 0; width: auto; }
   .panel::before { display: none; }

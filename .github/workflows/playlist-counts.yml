@@ -1,0 +1,44 @@
+# Once a day, ask Spotify how many songs are in each playlist and save the
+# numbers on the "counts" branch (playlists.json), where the Music tab reads
+# them. They go on a branch of their own so this job never adds commits to
+# main. Needs the repository secrets SPOTIFY_CLIENT_ID and
+# SPOTIFY_CLIENT_SECRET; until they're set it does nothing.
+name: Playlist song counts
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start from the last saved numbers
+        run: |
+          if git fetch --depth=1 origin counts; then
+            git show FETCH_HEAD:playlists.json > music/playlists.json
+          fi
+      - id: ask
+        run: node scripts/playlist-counts.mjs
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+      - name: Save the new numbers on the counts branch
+        if: steps.ask.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/counts" && cp music/playlists.json "$RUNNER_TEMP/counts/"
+          cd "$RUNNER_TEMP/counts"
+          git init -q -b counts
+          git add playlists.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Playlist song counts"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" counts

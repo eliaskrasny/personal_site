@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612251320">
+  <link rel="stylesheet" href="styles.css?v=202612252137">
 
 </head>
 
@@ -62,6 +62,7 @@
         <a href="#experience">Experiences</a>
         <a href="#interests">Interests</a>
         <a href="#travels">Travels</a>
+        <a href="#music">Music</a>
         <!-- Hidden for now — restore this line and the matching <template> below to bring back the Reading & podcasts tab.
         <a href="#reading">Reading &amp; podcasts</a>
         -->
@@ -149,7 +150,8 @@
               <li>Thrifting</li>
               <li>The Tour de France</li>
               <li>Collecting records</li>
-              <li><a class="go" href="#travels">Traveling <span class="go__arrow go__arrow--in" aria-hidden="true"></span></a></li>
+              <li>Listening to music</li>
+              <li>Traveling</li>
               <li>The Minute Cryptic</li>
               <li>TV</li>
               <li>Trying new food</li>
@@ -157,10 +159,6 @@
 
             <!-- Lists that open with a click (native <details>, no script). -->
             <div class="faves">
-              <details class="fave">
-                <summary>Music I listen to <span class="fave__icon" aria-hidden="true"></span></summary>
-                <p class="fave__list">Alex G, Mac Demarco, Elliot Smith, The Cure, Wilco, Big Thief, The Beatles, Fog Lake, The Velvet Underground, Dean Blunt, Labi Sifre, The Smiths</p>
-              </details>
               <details class="fave">
                 <summary>Movies I like <span class="fave__icon" aria-hidden="true"></span></summary>
                 <p class="fave__list">Sound of Metal, Parasite, The Perks of Being a Wallflower, The Royal Tenenbaums, 2001: A Space Odyssey, Inglourious Basterds, La Haine, The Grand Budapest Hotel</p>
@@ -187,6 +185,49 @@
               <p class="map__msg map__msg--error">The map couldn't load.</p>
               <noscript><p class="map__msg">The map needs JavaScript.</p></noscript>
             </div>
+          </section>
+
+        </div>
+
+        <!-- =============================== MUSIC ========================== -->
+        <!-- My playlists as lily pads on Monet's water: built by music/pond.js
+             the first time the tab opens. Pad pictures are in images/pond/;
+             a photo for a playlist goes in images/playlists/ (see pond.js). -->
+        <div class="view" id="music" role="region" aria-label="Music" tabindex="-1">
+
+          <section aria-labelledby="music-title">
+            <h2 class="section-title visually-hidden" id="music-title">Playlists</h2>
+            <p class="music__hint">My seven playlists, and <em>All of It</em>: all of them together. Pick a lily pad to listen.</p>
+            <div class="pond" data-pond hidden><div class="pond__water"></div></div>
+            <!-- Without JavaScript: plain links. -->
+            <ul class="pond__list">
+              <li><a href="https://open.spotify.com/playlist/4YEFV2gadrS6IrF8R30AgN">All of It</a></li>
+              <li><a href="https://open.spotify.com/playlist/153g3gLCsiqLtodPhYEoBZ">Charlie and Them</a></li>
+              <li><a href="https://open.spotify.com/playlist/07WBKAlwPfyONvQJipNNIG">Pretty Haze</a></li>
+              <li><a href="https://open.spotify.com/playlist/7cPuIJfqPxOeFOcFZV6flz">Whispers and Hiss</a></li>
+              <li><a href="https://open.spotify.com/playlist/2jNSrbPwSvML0n3xXataJq">Big Basement</a></li>
+              <li><a href="https://open.spotify.com/playlist/4AjpCpDRNaKv4TKIsLPc47">Chin</a></li>
+              <li><a href="https://open.spotify.com/playlist/4QCUgycK6jNNLJlxzbhklX">Sunny</a></li>
+              <li><a href="https://open.spotify.com/playlist/4r14eBEh5oehMJnc9ZoRww">Doop</a></li>
+            </ul>
+          </section>
+
+          <section class="artists" aria-labelledby="artists-title">
+            <h2 class="section-title" id="artists-title">Top artists</h2>
+            <ul class="likes artists__list">
+              <li>Alex G</li>
+              <li>Mac DeMarco</li>
+              <li>Elliott Smith</li>
+              <li>The Cure</li>
+              <li>Wilco</li>
+              <li>Big Thief</li>
+              <li>The Beatles</li>
+              <li>Fog Lake</li>
+              <li>The Velvet Underground</li>
+              <li>Dean Blunt</li>
+              <li>Labi Siffre</li>
+              <li>The Smiths</li>
+            </ul>
           </section>
 
         </div>
@@ -249,7 +290,7 @@
 
     <footer class="credits">
       <span class="credits__copy">&copy; 2026 Elias Krasny</span>
-      <span class="credit">Claude Monet, <cite>The Artist&rsquo;s Garden in Argenteuil</cite>, 1873<span class="credits__more"> &middot; National Gallery of Art</span></span>
+      <span class="credit">Claude Monet, <cite>The Artist&rsquo;s Garden in Argenteuil</cite>, 1873<span class="credits__more"> &middot; National Gallery of Art</span><span class="credits__pond"> &middot; lily pads from Monet&rsquo;s <cite>Water Lilies</cite>, 1899&ndash;1926</span></span>
     </footer>
   </div>
 
@@ -269,6 +310,7 @@
         experience: "Experiences — " + baseTitle,
         interests: "Interests — " + baseTitle,
         travels: "Travels — " + baseTitle,
+        music: "Music — " + baseTitle,
         reading: "Reading & podcasts — " + baseTitle
       };
 
@@ -300,7 +342,7 @@
         }
       }
 
-      /* Any in-page link to a view (the tabs, and "Traveling" under Interests)
+      /* Any in-page link to a view (the tabs)
          switches views without making the page jump down to it. */
       document.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -350,6 +392,13 @@
         window.addEventListener("scroll", hold, { passive: true });
         /* A new view starts at the name. */
         document.addEventListener("viewchange", function () { body.scrollTop = 0; });
+        /* Opening the site at a #view link: the browser jumps the words down
+           to that view as the page loads; start at the name instead. */
+        if (location.hash) {
+          var toName = function () { body.scrollTop = 0; };
+          window.addEventListener("load", function () { toName(); setTimeout(toName, 0); });
+          window.addEventListener("pageshow", function (e) { if (!e.persisted) toName(); });
+        }
       } else if (location.hash) {
         window.scrollTo(0, 0);
         window.addEventListener("load", function () { window.scrollTo(0, 0); });
@@ -357,8 +406,9 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612251320"></script>
-  <script src="travels/trips.js?v=202612251320"></script>
-  <script src="travels/map.js?v=202612251320"></script>
+  <script src="travels/places.js?v=202612252137"></script>
+  <script src="travels/trips.js?v=202612252137"></script>
+  <script src="travels/map.js?v=202612252137"></script>
+  <script src="music/pond.js?v=202612252137"></script>
 </body>
 </html>
