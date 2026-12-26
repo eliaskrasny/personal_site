@@ -592,6 +592,14 @@ section { margin-top: 1.9rem; }
   border-top: 1px solid var(--rule);
 }
 .fave { border-bottom: 1px solid var(--rule); }
+.fave--go {                               /* a row that opens a page, like the ones that open */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.1rem;
+  color: inherit;
+}
 .fave > summary {
   display: flex;
   align-items: center;
@@ -1090,6 +1098,47 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
 .lightbox__cap { margin: 0; color: #f3eedf; font-style: italic; text-align: center; }
 
 /* --------------------------------------------------------------------------
+   Movies I like (#movies, opened from Interests; movies/wall.js)
+   -------------------------------------------------------------------------- */
+
+body[data-view="movies"] { --col: 62rem; }
+
+/* One collage of posters. The script sets the number of columns (--cols)
+   and where each poster goes; a cell is poster-shaped (2:3), and a big
+   poster covers 2 x 2 cells. */
+.wall { container-type: inline-size; }
+.wall__posters {
+  --g: clamp(0.4rem, 1.2cqw, 0.75rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--g);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wall__posters.is-packed {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--g)) / var(--cols) * 1.5);
+}
+.poster { position: relative; min-width: 0; }
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  background: rgba(60, 52, 30, 0.25);       /* while it loads */
+  box-shadow: 0 3px 10px rgba(30, 24, 10, 0.28);
+}
+.is-packed .poster img { height: 100%; aspect-ratio: auto; }
+.poster--big img { border-radius: 4px; box-shadow: 0 6px 18px rgba(30, 24, 10, 0.32); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .poster img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .poster:hover img { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(30, 24, 10, 0.35); }
+}
+
+/* --------------------------------------------------------------------------
    Music: my playlists as lily pads on Monet's water (music/pond.js)
    -------------------------------------------------------------------------- */
 
@@ -1425,8 +1474,10 @@ body[data-view="music"] { --col: 58rem; }
 }
 
 /* The credit for the lily pads, only on the Music tab. */
-.credits__pond { display: none; }
-body[data-view="music"] .credits__pond { display: inline; }
+.credits__pond,
+.credits__movies { display: none; }
+body[data-view="music"] .credits__pond,
+body[data-view="movies"] .credits__movies { display: inline; }
 
 /* --------------------------------------------------------------------------
    Links
@@ -1448,7 +1499,7 @@ body[data-view="music"] .credits__pond { display: inline; }
    -------------------------------------------------------------------------- */
 
 @media print {
-  .painting, #travels, #music { display: none; }
+  .painting, #travels, #music, #movies { display: none; }
   .page { min-height: 0; padding-top: 0; text-shadow: none; }
   .panel { padding: 0; width: auto; }
   .panel::before, .panel::after, .intro::before, .words__foot::before { display: none; }
