@@ -32,7 +32,7 @@
   --map-pin:     #b3352b;
   --map-card:    rgba(253, 250, 242, 0.94);
 
-  --col: 38rem;
+  --col: 62rem;
   --pad-x: clamp(1.25rem, 5vw, 2.5rem);
 }
 
@@ -178,24 +178,35 @@ body {
   padding-top: max(clamp(1rem, 7vh, 4.5rem), calc(env(safe-area-inset-top, 0px) + 0.75rem));
 }
 
-.intro { margin-bottom: 1.9rem; }
-
-/* Every page but the home page ("is-sub", set in index.html):
-   one short header, the same on all of them: a smaller name, no line about
-   me, and one width (wide enough for the map, the pond and the posters),
-   so nothing at the top moves when you switch between them. Pages of text
-   keep a comfortable line length under it. */
-body.is-sub { --col: 62rem; }
-body.is-sub .tagline { display: none; }
-body.is-sub .name { font-size: clamp(2.1rem, 4.5vw, 3rem); margin-bottom: 0; }  /* the space is the intro's: the same on Travels, where it is a flex item */
-body.is-sub .intro { margin-bottom: 0.9rem; }
-body.is-sub #experience,
-body.is-sub #about { max-width: 42rem; }
+/* One header on every page, the home page too: the name, then the tabs,
+   in one width (wide enough for the map, the pond and the posters), so
+   nothing at the top moves when you switch pages. The line about me is
+   only on the home page: beside the name on wider screens (where it takes
+   no room of its own), under it on phones. Pages of text keep a
+   comfortable line length under the header. */
+body .intro { margin-bottom: 0.9rem; }
+body { --name-size: clamp(3rem, 6.5vw, 5.5rem); }   /* big: it reaches toward the middle */
+body .name { margin-bottom: 0; }        /* the space is the intro's: the same on Travels, where it is a flex item */
+body[data-view]:not([data-view="home"]) .tagline { display: none; }
+#experience,
+#about { max-width: 42rem; }
+@media (min-width: 46rem) {
+  /* The line about me ends on the name's baseline; the header is always
+     the name's height, so the line can't push the tabs down. */
+  body .intro {
+    display: flex;
+    align-items: last baseline;
+    gap: 0 2.25rem;
+    height: var(--name-size);
+  }
+  body .tagline { max-width: 23rem; line-height: 1.35; }
+}
 @media (max-width: 40rem) {
-  body.is-sub .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
-  body.is-sub .panel { padding-top: 0.75rem; }
-  body.is-sub .name { font-size: 2.1rem; }
-  body.is-sub .intro { margin-bottom: 0.55rem; }
+  body { --name-size: clamp(2.5rem, 14vw, 3.5rem); }
+  body .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+  body .panel { padding-top: 0.75rem; }
+  body .intro { margin-bottom: 0.55rem; }
+  body .tagline { margin-top: 0.35rem; font-size: 1rem; }
 }
 .page > .col { width: 100%; }
 
@@ -318,11 +329,10 @@ a:focus-visible {
 }
 
 .name {
-  font-size: clamp(2.75rem, 8vw, 5rem);
+  font-size: var(--name-size);
   font-weight: 400;
   line-height: 1;
   color: var(--ink);
-  margin-bottom: 1rem;
 }
 
 /* The name links home (the page with no tab open). */
@@ -1258,8 +1268,8 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
   position: relative;
   container-type: inline-size;
   margin: 0 auto 1.5rem;
-  width: clamp(min(100%, 30rem), calc((100vh - 21rem) * 1.39), min(100%, 54rem));
-  width: clamp(min(100%, 30rem), calc((100svh - 21rem) * 1.39), min(100%, 54rem));
+  width: clamp(min(100%, 30rem), calc((100vh - 23rem) * 1.39), min(100%, 54rem));
+  width: clamp(min(100%, 30rem), calc((100svh - 23rem) * 1.39), min(100%, 54rem));
   aspect-ratio: 25 / 18;
 }
 .pond[hidden] { display: none; }
