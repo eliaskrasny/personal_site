@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612252350">
+  <link rel="stylesheet" href="styles.css?v=202612260001">
 
 </head>
 
@@ -415,6 +415,8 @@
         });
         document.title = titles[id] || baseTitle;
         body.setAttribute("data-view", id || "home");
+        /* Every page but the home page and About: the short header. */
+        body.classList.toggle("is-sub", !!id && id !== "about");
         document.dispatchEvent(new CustomEvent("viewchange", { detail: id }));
         if (moveFocus && id) {
           /* Move focus into the new view for keyboard/screen-reader users,
@@ -492,10 +494,10 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612252350"></script>
-  <script src="travels/trips.js?v=202612252350"></script>
-  <script src="travels/map.js?v=202612252350"></script>
-  <script src="music/pond.js?v=202612252350"></script>
-  <script src="movies/wall.js?v=202612252350"></script>
+  <script src="travels/places.js?v=202612260001"></script>
+  <script src="travels/trips.js?v=202612260001"></script>
+  <script src="travels/map.js?v=202612260001"></script>
+  <script src="music/pond.js?v=202612260001"></script>
+  <script src="movies/wall.js?v=202612260001"></script>
 </body>
 </html>

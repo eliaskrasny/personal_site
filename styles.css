@@ -179,6 +179,24 @@ body {
 }
 
 .intro { margin-bottom: 1.9rem; }
+
+/* Every page but the home page and About ("is-sub", set in index.html):
+   one short header, the same on all of them: a smaller name, no line about
+   me, and one width (wide enough for the map, the pond and the posters),
+   so nothing at the top moves when you switch between them. Pages of text
+   keep a comfortable line length under it. */
+body.is-sub { --col: 62rem; }
+body.is-sub .tagline { display: none; }
+body.is-sub .name { font-size: clamp(2.1rem, 4.5vw, 3rem); margin-bottom: 0; }  /* the space is the intro's: the same on Travels, where it is a flex item */
+body.is-sub .intro { margin-bottom: 0.9rem; }
+body.is-sub #experience,
+body.is-sub #interests { max-width: 42rem; }
+@media (max-width: 40rem) {
+  body.is-sub .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
+  body.is-sub .panel { padding-top: 0.75rem; }
+  body.is-sub .name { font-size: 2.1rem; }
+  body.is-sub .intro { margin-bottom: 0.55rem; }
+}
 .page > .col { width: 100%; }
 
 /* The light blur behind the words: a soft oval, strongest in the middle,
@@ -648,7 +666,6 @@ section { margin-top: 1.9rem; }
    -------------------------------------------------------------------------- */
 
 /* The text column widens while the Travels tab is open. */
-body[data-view="travels"] { --col: 62rem; }
 
 .travels__hint {
   margin: 0 0 0.8rem;
@@ -752,12 +769,6 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
      map keeps as much of the screen as it can. */
   body.map-blend .travels__hint { display: none; }
   body.map-blend .map-card.is-trip.is-docked { max-height: 46%; }
-  /* A short header (name and tabs only) so the map gets most of the screen. */
-  body.map-blend[data-view="travels"] .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
-  body.map-blend[data-view="travels"] .panel { padding-top: 0.75rem; }
-  body.map-blend[data-view="travels"] .name { font-size: 2.1rem; margin-bottom: 0.55rem; }
-  body.map-blend[data-view="travels"] .tagline { display: none; }
-  body.map-blend[data-view="travels"] .intro { margin-bottom: 0.4rem; }
   /* The same light haze as the other pages, over the whole screen, map
      included: fading in softly at the top and reaching all the way down
      past the credit, under Safari's search bar, to the bottom edge. */
@@ -1094,7 +1105,6 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
    Movies I like (the Movies tab; movies/wall.js)
    -------------------------------------------------------------------------- */
 
-body[data-view="movies"] { --col: 62rem; }
 
 /* One collage of posters. The script sets the number of columns (--cols)
    and where each poster goes; a cell is poster-shaped (2:3), and a bigger
@@ -1134,9 +1144,6 @@ body[data-view="movies"] { --col: 62rem; }
 /* --------------------------------------------------------------------------
    Music: my playlists as lily pads on Monet's water (music/pond.js)
    -------------------------------------------------------------------------- */
-
-/* The text column widens while the Music tab is open. */
-body[data-view="music"] { --col: 58rem; }
 
 .music__hint {
   margin: 0 0 0.4rem;
@@ -1250,8 +1257,8 @@ body[data-view="music"] { --col: 58rem; }
   position: relative;
   container-type: inline-size;
   margin: 0 auto 1.5rem;
-  width: clamp(min(100%, 30rem), calc((100vh - 28.5rem) * 1.39), min(100%, 54rem));
-  width: clamp(min(100%, 30rem), calc((100svh - 28.5rem) * 1.39), min(100%, 54rem));
+  width: clamp(min(100%, 30rem), calc((100vh - 21rem) * 1.39), min(100%, 54rem));
+  width: clamp(min(100%, 30rem), calc((100svh - 21rem) * 1.39), min(100%, 54rem));
   aspect-ratio: 25 / 18;
 }
 .pond[hidden] { display: none; }
