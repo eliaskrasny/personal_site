@@ -180,7 +180,7 @@ body {
 
 .intro { margin-bottom: 1.9rem; }
 
-/* Every page but the home page and About ("is-sub", set in index.html):
+/* Every page but the home page ("is-sub", set in index.html):
    one short header, the same on all of them: a smaller name, no line about
    me, and one width (wide enough for the map, the pond and the posters),
    so nothing at the top moves when you switch between them. Pages of text
@@ -190,7 +190,7 @@ body.is-sub .tagline { display: none; }
 body.is-sub .name { font-size: clamp(2.1rem, 4.5vw, 3rem); margin-bottom: 0; }  /* the space is the intro's: the same on Travels, where it is a flex item */
 body.is-sub .intro { margin-bottom: 0.9rem; }
 body.is-sub #experience,
-body.is-sub #interests { max-width: 42rem; }
+body.is-sub #about { max-width: 42rem; }
 @media (max-width: 40rem) {
   body.is-sub .page { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); }
   body.is-sub .panel { padding-top: 0.75rem; }
@@ -361,13 +361,13 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
 }
 /* Phones: keep the tabs on one line and the credits to one small pill. */
 @media (max-width: 30rem) {
-  /* All six tabs on one line, spread across the width; on phones their
-     text gets a little smaller to fit (measured: the labels take 16.8 times
-     their font size, plus the gaps). */
+  /* All five tabs on one line, spread across the width; on the smallest
+     phones their text gets a little smaller to fit (measured: the labels
+     take 13.6 times their font size, plus the gaps). */
   .tabs {
     gap: 0.25rem 0.6rem;
     justify-content: space-between;
-    font-size: min(1.1rem, calc((100vw - 7.5rem) / 17.3));
+    font-size: min(1.1rem, calc((100vw - 7rem) / 14.4));
   }
   /* A lighter veil on small screens: across the whole width of the screen
      (an oval would stretch on a tall, narrow screen), fading out softly

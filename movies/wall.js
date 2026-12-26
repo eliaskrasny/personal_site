@@ -3,10 +3,14 @@
    2 x 2 or 1 cell, and the big ones are spread evenly from the top of the
    collage to the bottom. Every cell is filled: no gaps, and a straight
    bottom edge.
-   Which movie goes where, by my rating (data-stars in index.html):
-   - the big spaces, from the top down, get my five-star movies in order,
-     then four-and-a-half-star ones if there are more big spaces than that;
-   - the small spaces, from the top down, get the rest in order.
+   Which movie goes where (index.html says, on each poster):
+   - data-size="3", my favorites: the biggest spaces (3 x 3);
+   - data-size="2": a medium space (2 x 2), whatever the rating;
+   - the other big spaces get my five-star movies, then four-and-a-half-
+     star ones if there are more big spaces than that;
+   - the small spaces get the rest.
+   Each kind of space, from the top down, gets its movies in the page's
+   order.
    Without JavaScript the posters are a plain grid, all one size. */
 (function () {
   "use strict";
@@ -18,6 +22,9 @@
   var count = posters.length;
   var stars = posters.map(function (p) { return parseFloat(p.getAttribute("data-stars")) || 0; });
   var best = Math.max.apply(null, stars);
+  var want = posters.map(function (p) { return parseInt(p.getAttribute("data-size"), 10) || 0; });
+  var favs = want.filter(function (w) { return w === 3; }).length;
+  var mids = want.filter(function (w) { return w === 2; }).length;
   var built = 0;                                   // the column count laid out last
 
   /* Columns: a cell about 6.5rem wide; 5 on a phone, 4 or 3 on the smallest. */
@@ -30,11 +37,12 @@
   }
 
   /* About how many 3 x 3 and 2 x 2 spaces for a number of columns. Only
-     movies rated five or four and a half may be big. */
+     movies rated five or four and a half may be big (data-size="1": never). */
   function bigTargets(n) {
-    var room = stars.filter(function (s) { return s >= best - 0.5; }).length;
-    var huge = n >= 5 ? Math.round(n * 0.6) : 0;
+    var room = stars.filter(function (s, i) { return (s >= best - 0.5 && want[i] !== 1) || want[i] >= 2; }).length;
+    var huge = n >= 5 ? Math.max(favs, Math.round(n * 0.6)) : n === 3 ? 2 : 0;   // 3 columns: 3 x 3 is the full width
     var big = n >= 5 ? Math.round(n * 1.2) : n === 4 ? 13 : 8;
+    big = Math.max(big, mids + (n >= 5 ? 0 : favs));
     return { huge: huge, big: Math.min(big, room - huge) };
   }
 
@@ -78,11 +86,11 @@
     var t = bigTargets(n), rand = seeded(n * 7919 + 17);
     var bestSizes = null, bestScore = Infinity;
     for (var tryNo = 0; tryNo < 4000; tryNo++) {
-      var huge = Math.max(0, t.huge + Math.floor(rand() * 5) - 2);
-      var big = Math.max(0, t.big + Math.floor(rand() * 7) - 3);
-      if (n < 5) huge = 0;
+      var huge = Math.max(n >= 5 ? favs : 0, t.huge + Math.floor(rand() * 5) - 2);
+      var big = Math.max(mids + (n >= 5 ? 0 : favs), t.big + Math.floor(rand() * 11) - 5);
+      if (n === 4) huge = 0;
       var bigs = huge + big;
-      if (bigs < 1 || bigs > t.huge + t.big + 2) continue;
+      if (bigs < 1 || bigs > t.huge + t.big + 4) continue;
       if ((count + 8 * huge + 3 * big) % n) continue;
       /* One big space in each equal stretch of the order, at a random spot
          in it; which are 3 x 3 is random too. */
@@ -129,6 +137,10 @@
     }
     score += spread / (windows || 1) * 25;
     score += Math.abs(left - right) * 0.8;
+    /* ...and the biggest ones on both halves alike. */
+    var halves = 0;
+    spots.forEach(function (s) { if (s[2] === 3) halves += s[1] + 1.5 < n / 2 ? 1 : s[1] + 1.5 > n / 2 ? -1 : 0; });
+    score += Math.abs(halves) * 0.8;
     /* Big posters touching side by side or one on top of another. */
     for (var i = 0; i < spots.length; i++) {
       var a = spots[i];
@@ -138,7 +150,15 @@
         if (b[2] < 2) continue;
         var sideBySide = a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && (a[1] + a[2] === b[1] || b[1] + b[2] === a[1]);
         var stacked = a[1] < b[1] + b[2] && b[1] < a[1] + a[2] && (a[0] + a[2] === b[0] || b[0] + b[2] === a[0]);
-        if (sideBySide || stacked) score += a[2] === 3 && b[2] === 3 ? 3 : 1.2;
+        if (sideBySide || stacked) score += a[2] === 3 && b[2] === 3 ? 5 : 1.2;
+        /* The biggest ones in the same rows make a band, and close by
+           (a row or column apart) a clump: spread them out. */
+        if (a[2] === 3 && b[2] === 3) {
+          var rowGap = Math.max(a[0], b[0]) - Math.min(a[0], b[0]) - 3;
+          var colGap = Math.max(a[1], b[1]) - Math.min(a[1], b[1]) - 3;
+          score += Math.max(0, -rowGap) * 0.8;
+          if (rowGap <= 1 && colGap <= 1) score += 2;
+        }
       }
     }
     return score;
@@ -150,24 +170,28 @@
      match, and the page searches instead. To refresh them, run
      scripts/movie-wall-sizes.mjs. */
   var SAVED = {
-    ratings: "5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4 4 4 4 4 4 4 4 4 4 4 4",
+    ratings: "5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4.5 4 4 4 4 4 4 4 4 4 / 3033300000000020000000000000000000001000000200",
     sizes: {
-      3: "211111111121111121112111112111111121112111111121",
-      4: "111211121211121121111112112111212111111212112111",
-      5: "113112111111211111112131111111312111111121112111",
-      6: "311111112111112131111111121121111113111112121111",
-      7: "311111121111212111112111112131111112111311111311",
-      8: "311111122111111121112121111113121111131211121111",
-      9: "112121111211211111211311112131111113211111122111",
-      10: "131211112111221111132111112211111211231111312111",
-      11: "311112121121121112113112121121113211311113112121"
+      3: "3112111111211111121111121111121112111111211111",
+      4: "2111111212111111121211111112121111111212112111",
+      5: "3111111111211131112111211131111211111111131111",
+      6: "3121111111311211111111112311111221111111113211",
+      7: "3112111112112213111113111122111112111112311211",
+      8: "3111221111111113211111312111121111111132111111",
+      9: "3121211111311112111311111212111111111113212111",
+      10: "3131211111211211311131111112121111112312121111",
+      11: "3231211111121211131111121121111113121111321111"
     }
   };
 
-  /* Spaces and movies: big spaces top to bottom get the best-rated movies
-     in order; small spaces get the rest in order. */
+  /* What the saved sizes were worked out for: the ratings and sizes asked for. */
+  function signature() {
+    return stars.join(" ") + " / " + want.join("");
+  }
+
+  /* Spaces and movies (see the top of this file). */
   function layout(n) {
-    var saved = SAVED.ratings === stars.join(" ") && SAVED.sizes[n];
+    var saved = SAVED.ratings === signature() && SAVED.sizes[n];
     var size = saved ? saved.split("").map(Number) : search(n);
     if (!size || size.length !== count) return null;
     var area = 0;
@@ -177,14 +201,30 @@
     var order = spots.map(function (s, i) { return i; }).sort(function (a, b) {
       return spots[a][0] - spots[b][0] || spots[a][1] - spots[b][1];
     });
-    var bigFirst = [], rest = [];
-    for (i = 0; i < count; i++) (stars[i] >= best - 0.5 ? bigFirst : rest).push(i);
-    var bigSpaces = order.filter(function (k) { return spots[k][2] > 1; });
-    var chosen = bigFirst.slice(0, bigSpaces.length);
-    var others = bigFirst.slice(bigSpaces.length).concat(rest).sort(function (a, b) { return a - b; });
-    var place = new Array(count), bi = 0, oi = 0;
-    order.forEach(function (k) {
-      place[spots[k][2] > 1 ? chosen[bi++] : others[oi++]] = spots[k];
+    var all = posters.map(function (p, i) { return i; });
+    var taken = new Array(count).fill(false);
+    /* The first `room` movies from these lists, in the page's order. */
+    function pick(lists, room) {
+      var got = [];
+      lists.forEach(function (l) {
+        l.forEach(function (i) { if (got.length < room && !taken[i]) { taken[i] = true; got.push(i); } });
+      });
+      return got.sort(function (a, b) { return a - b; });
+    }
+    function where(test) { return all.filter(test); }
+    var spaces = { 3: [], 2: [], 1: [] };
+    order.forEach(function (k) { spaces[spots[k][2]].push(k); });
+    var top = function (i) { return stars[i] === best && !want[i]; };
+    var good = function (i) { return stars[i] >= best - 0.5 && !want[i]; };
+    var movies = {
+      3: pick([where(function (i) { return want[i] === 3; }), where(top), where(good)], spaces[3].length),
+      2: pick([where(function (i) { return want[i] >= 2; }), where(top), where(good),
+               where(function (i) { return want[i] !== 1; })], spaces[2].length),
+      1: pick([all], spaces[1].length)
+    };
+    var place = new Array(count);
+    [3, 2, 1].forEach(function (s) {
+      spaces[s].forEach(function (k, j) { place[movies[s][j]] = spots[k]; });
     });
     return place;
   }

@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612260034">
+  <link rel="stylesheet" href="styles.css?v=202612260056">
 
 </head>
 
@@ -58,9 +58,8 @@
       <!-- Section tabs. Each href points at a view id in <main> below.
            With JavaScript off these are plain in-page anchors. -->
       <nav class="tabs" aria-label="Sections">
-        <a href="#about">About<span class="tabs__more"> &amp; now</span></a>
+        <a href="#about">About</a>
         <a href="#experience">Experiences</a>
-        <a href="#interests">Interests</a>
         <a href="#travels">Travels</a>
         <a href="#music">Music</a>
         <a href="#movies">Movies</a>
@@ -76,7 +75,7 @@
       <main>
 
         <!-- ============================== ABOUT ============================= -->
-        <div class="view" id="about" role="region" aria-label="About and now" tabindex="-1">
+        <div class="view" id="about" role="region" aria-label="About" tabindex="-1">
 
           <section aria-labelledby="about-title">
             <h2 class="section-title" id="about-title">About</h2>
@@ -87,6 +86,28 @@
             <h2 class="section-title" id="now-title">Now</h2>
             <p>Right now I'm leading the <a href="https://vaisi.org/">Virginia AI Security Initiative</a> and am a fellow at <a href="https://pathfinder.kairos-project.org/">Pathfinder</a>.</p>
             <p>I just got back from a semester abroad in Barcelona, where I helped organize <a href="https://www.aisafetybcn.org/">AI Safety Barcelona</a>. This past fall I was also a research fellow at <a href="https://sparai.org/">SPAR</a> on the <a href="https://aisaidsimply.com/">AI Said Simply</a> team, where I helped make AI safety resources, including <a href="https://www.youtube.com/watch?v=-95jMiZiDB0">this video</a> on AI safety careers.</p>
+          </section>
+
+          <section aria-labelledby="interests-title">
+            <h2 class="section-title" id="interests-title">Interests</h2>
+
+            <!-- Short interests run together on one line. A small arrow (↗) marks
+                 a link that leaves the site. -->
+            <ul class="likes">
+              <li><a class="go" href="https://www.instagram.com/eliaskrasnyphoto/">Photography <span class="go__arrow go__arrow--out" aria-hidden="true"></span></a></li>
+              <li>Running and cycling</li>
+              <li>Thrifting</li>
+              <li>The Tour de France</li>
+              <li>Collecting records</li>
+              <li>Listening to music</li>
+              <li>Concerts</li>
+              <li>Traveling</li>
+              <li>The Minute Cryptic</li>
+              <li>Movies</li>
+              <li>TV</li>
+              <li>Trying new food</li>
+            </ul>
+
           </section>
 
         </div>
@@ -133,33 +154,6 @@
                 </ul>
               </li>
             </ul>
-          </section>
-
-        </div>
-
-        <!-- ============================== INTERESTS ======================= -->
-        <div class="view" id="interests" role="region" aria-label="Interests" tabindex="-1">
-
-          <section aria-labelledby="interests-title">
-            <h2 class="section-title" id="interests-title">Interests</h2>
-
-            <!-- Short interests run together on one line. A small arrow marks the
-                 ones that go somewhere (↗ leaves the site, → opens a tab here). -->
-            <ul class="likes">
-              <li><a class="go" href="https://www.instagram.com/eliaskrasnyphoto/">Photography <span class="go__arrow go__arrow--out" aria-hidden="true"></span></a></li>
-              <li>Running and cycling</li>
-              <li>Thrifting</li>
-              <li>The Tour de France</li>
-              <li>Collecting records</li>
-              <li>Listening to music</li>
-              <li>Concerts</li>
-              <li>Traveling</li>
-              <li>The Minute Cryptic</li>
-              <li>Movies</li>
-              <li>TV</li>
-              <li>Trying new food</li>
-            </ul>
-
           </section>
 
         </div>
@@ -248,23 +242,25 @@
         </div>
 
         <!-- =============================== MOVIES ========================= -->
-        <!-- Movies I like: posters in one collage, the five-star ones first and
-             biggest, then four and a half, then four, smaller and smaller (no
-             labels). movies/wall.js sizes them and fits them together with no
-             gaps. A poster is images/movies/<title in lowercase-with-dashes>.jpg;
-             data-stars is my rating, used only for the order and sizes. -->
+        <!-- Movies I like: posters in one collage (no labels). movies/wall.js
+             sizes them and fits them together with no gaps. data-stars is my
+             rating: the big spaces go to five-star movies, in this order.
+             data-size="3": always one of the biggest (my favorites);
+             data-size="2": a medium one, whatever the rating;
+             data-size="1": always a small one. Posters are
+             images/movies/<title in lowercase-with-dashes>.jpg (600px) and
+             -s.jpg (300px): see scripts/movie-posters.mjs. -->
         <div class="view" id="movies" role="region" aria-label="Movies I like" tabindex="-1">
 
           <section aria-labelledby="movies-title">
             <h2 class="section-title" id="movies-title">Movies I like</h2>
             <div class="wall">
             <ol class="wall__posters">
-              <li class="poster" data-stars="5"><img src="images/movies/the-silence-of-the-lambs-s.jpg" srcset="images/movies/the-silence-of-the-lambs-s.jpg 300w, images/movies/the-silence-of-the-lambs.jpg 600w" sizes="120px" alt="The Silence of the Lambs (1991)" title="The Silence of the Lambs (1991)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="5"><img src="images/movies/good-will-hunting-s.jpg" srcset="images/movies/good-will-hunting-s.jpg 300w, images/movies/good-will-hunting.jpg 600w" sizes="120px" alt="Good Will Hunting (1997)" title="Good Will Hunting (1997)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="5" data-size="3"><img src="images/movies/good-will-hunting-s.jpg" srcset="images/movies/good-will-hunting-s.jpg 300w, images/movies/good-will-hunting.jpg 600w" sizes="120px" alt="Good Will Hunting (1997)" title="Good Will Hunting (1997)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/the-perks-of-being-a-wallflower-s.jpg" srcset="images/movies/the-perks-of-being-a-wallflower-s.jpg 300w, images/movies/the-perks-of-being-a-wallflower.jpg 600w" sizes="120px" alt="The Perks of Being a Wallflower (2012)" title="The Perks of Being a Wallflower (2012)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="5"><img src="images/movies/the-royal-tenenbaums-s.jpg" srcset="images/movies/the-royal-tenenbaums-s.jpg 300w, images/movies/the-royal-tenenbaums.jpg 600w" sizes="120px" alt="The Royal Tenenbaums (2001)" title="The Royal Tenenbaums (2001)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="5"><img src="images/movies/2001-a-space-odyssey-s.jpg" srcset="images/movies/2001-a-space-odyssey-s.jpg 300w, images/movies/2001-a-space-odyssey.jpg 600w" sizes="120px" alt="2001: A Space Odyssey (1968)" title="2001: A Space Odyssey (1968)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="5"><img src="images/movies/sound-of-metal-s.jpg" srcset="images/movies/sound-of-metal-s.jpg 300w, images/movies/sound-of-metal.jpg 600w" sizes="120px" alt="Sound of Metal (2019)" title="Sound of Metal (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="5" data-size="3"><img src="images/movies/the-royal-tenenbaums-s.jpg" srcset="images/movies/the-royal-tenenbaums-s.jpg 300w, images/movies/the-royal-tenenbaums.jpg 600w" sizes="120px" alt="The Royal Tenenbaums (2001)" title="The Royal Tenenbaums (2001)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="5" data-size="3"><img src="images/movies/2001-a-space-odyssey-s.jpg" srcset="images/movies/2001-a-space-odyssey-s.jpg 300w, images/movies/2001-a-space-odyssey.jpg 600w" sizes="120px" alt="2001: A Space Odyssey (1968)" title="2001: A Space Odyssey (1968)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="5" data-size="3"><img src="images/movies/sound-of-metal-s.jpg" srcset="images/movies/sound-of-metal-s.jpg 300w, images/movies/sound-of-metal.jpg 600w" sizes="120px" alt="Sound of Metal (2019)" title="Sound of Metal (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/django-unchained-s.jpg" srcset="images/movies/django-unchained-s.jpg 300w, images/movies/django-unchained.jpg 600w" sizes="120px" alt="Django Unchained (2012)" title="Django Unchained (2012)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/se7en-s.jpg" srcset="images/movies/se7en-s.jpg 300w, images/movies/se7en.jpg 600w" sizes="120px" alt="Se7en (1995)" title="Se7en (1995)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/fight-club-s.jpg" srcset="images/movies/fight-club-s.jpg 300w, images/movies/fight-club.jpg 600w" sizes="120px" alt="Fight Club (1999)" title="Fight Club (1999)" width="300" height="450" loading="lazy" decoding="async"></li>
@@ -274,17 +270,15 @@
               <li class="poster" data-stars="5"><img src="images/movies/whiplash-s.jpg" srcset="images/movies/whiplash-s.jpg 300w, images/movies/whiplash.jpg 600w" sizes="120px" alt="Whiplash (2014)" title="Whiplash (2014)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/get-out-s.jpg" srcset="images/movies/get-out-s.jpg 300w, images/movies/get-out.jpg 600w" sizes="120px" alt="Get Out (2017)" title="Get Out (2017)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="5"><img src="images/movies/parasite-s.jpg" srcset="images/movies/parasite-s.jpg 300w, images/movies/parasite.jpg 600w" sizes="120px" alt="Parasite (2019)" title="Parasite (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="5" data-size="2"><img src="images/movies/the-silence-of-the-lambs-s.jpg" srcset="images/movies/the-silence-of-the-lambs-s.jpg 300w, images/movies/the-silence-of-the-lambs.jpg 600w" sizes="120px" alt="The Silence of the Lambs (1991)" title="The Silence of the Lambs (1991)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/project-hail-mary-s.jpg" srcset="images/movies/project-hail-mary-s.jpg 300w, images/movies/project-hail-mary.jpg 600w" sizes="120px" alt="Project Hail Mary (2026)" title="Project Hail Mary (2026)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/weapons-s.jpg" srcset="images/movies/weapons-s.jpg 300w, images/movies/weapons.jpg 600w" sizes="120px" alt="Weapons (2025)" title="Weapons (2025)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/la-haine-s.jpg" srcset="images/movies/la-haine-s.jpg 300w, images/movies/la-haine.jpg 600w" sizes="120px" alt="La Haine (1995)" title="La Haine (1995)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/la-la-land-s.jpg" srcset="images/movies/la-la-land-s.jpg 300w, images/movies/la-la-land.jpg 600w" sizes="120px" alt="La La Land (2016)" title="La La Land (2016)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/fantastic-mr-fox-s.jpg" srcset="images/movies/fantastic-mr-fox-s.jpg 300w, images/movies/fantastic-mr-fox.jpg 600w" sizes="120px" alt="Fantastic Mr. Fox (2009)" title="Fantastic Mr. Fox (2009)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/interstellar-s.jpg" srcset="images/movies/interstellar-s.jpg 300w, images/movies/interstellar.jpg 600w" sizes="120px" alt="Interstellar (2014)" title="Interstellar (2014)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4.5"><img src="images/movies/avengers-infinity-war-s.jpg" srcset="images/movies/avengers-infinity-war-s.jpg 300w, images/movies/avengers-infinity-war.jpg 600w" sizes="120px" alt="Avengers: Infinity War (2018)" title="Avengers: Infinity War (2018)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4.5"><img src="images/movies/avengers-endgame-s.jpg" srcset="images/movies/avengers-endgame-s.jpg 300w, images/movies/avengers-endgame.jpg 600w" sizes="120px" alt="Avengers: Endgame (2019)" title="Avengers: Endgame (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/spider-man-homecoming-s.jpg" srcset="images/movies/spider-man-homecoming-s.jpg 300w, images/movies/spider-man-homecoming.jpg 600w" sizes="120px" alt="Spider-Man: Homecoming (2017)" title="Spider-Man: Homecoming (2017)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/spider-man-far-from-home-s.jpg" srcset="images/movies/spider-man-far-from-home-s.jpg 300w, images/movies/spider-man-far-from-home.jpg 600w" sizes="120px" alt="Spider-Man: Far From Home (2019)" title="Spider-Man: Far From Home (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4.5"><img src="images/movies/harry-potter-and-the-prisoner-of-azkaban-s.jpg" srcset="images/movies/harry-potter-and-the-prisoner-of-azkaban-s.jpg 300w, images/movies/harry-potter-and-the-prisoner-of-azkaban.jpg 600w" sizes="120px" alt="Harry Potter and the Prisoner of Azkaban (2004)" title="Harry Potter and the Prisoner of Azkaban (2004)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/catch-me-if-you-can-s.jpg" srcset="images/movies/catch-me-if-you-can-s.jpg 300w, images/movies/catch-me-if-you-can.jpg 600w" sizes="120px" alt="Catch Me If You Can (2002)" title="Catch Me If You Can (2002)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/ratatouille-s.jpg" srcset="images/movies/ratatouille-s.jpg 300w, images/movies/ratatouille.jpg 600w" sizes="120px" alt="Ratatouille (2007)" title="Ratatouille (2007)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/the-truman-show-s.jpg" srcset="images/movies/the-truman-show-s.jpg 300w, images/movies/the-truman-show.jpg 600w" sizes="120px" alt="The Truman Show (1998)" title="The Truman Show (1998)" width="300" height="450" loading="lazy" decoding="async"></li>
@@ -292,19 +286,20 @@
               <li class="poster" data-stars="4.5"><img src="images/movies/once-upon-a-time-in-hollywood-s.jpg" srcset="images/movies/once-upon-a-time-in-hollywood-s.jpg 300w, images/movies/once-upon-a-time-in-hollywood.jpg 600w" sizes="120px" alt="Once Upon a Time in Hollywood (2019)" title="Once Upon a Time in Hollywood (2019)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/ocean-s-eleven-s.jpg" srcset="images/movies/ocean-s-eleven-s.jpg 300w, images/movies/ocean-s-eleven.jpg 600w" sizes="120px" alt="Ocean&rsquo;s Eleven (2001)" title="Ocean&rsquo;s Eleven (2001)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/the-wolf-of-wall-street-s.jpg" srcset="images/movies/the-wolf-of-wall-street-s.jpg 300w, images/movies/the-wolf-of-wall-street.jpg 600w" sizes="120px" alt="The Wolf of Wall Street (2013)" title="The Wolf of Wall Street (2013)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4.5"><img src="images/movies/soul-s.jpg" srcset="images/movies/soul-s.jpg 300w, images/movies/soul.jpg 600w" sizes="120px" alt="Soul (2020)" title="Soul (2020)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4.5"><img src="images/movies/spirited-away-s.jpg" srcset="images/movies/spirited-away-s.jpg 300w, images/movies/spirited-away.jpg 600w" sizes="120px" alt="Spirited Away (2001)" title="Spirited Away (2001)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4.5"><img src="images/movies/the-shawshank-redemption-s.jpg" srcset="images/movies/the-shawshank-redemption-s.jpg 300w, images/movies/the-shawshank-redemption.jpg 600w" sizes="120px" alt="The Shawshank Redemption (1994)" title="The Shawshank Redemption (1994)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5"><img src="images/movies/pulp-fiction-s.jpg" srcset="images/movies/pulp-fiction-s.jpg 300w, images/movies/pulp-fiction.jpg 600w" sizes="120px" alt="Pulp Fiction (1994)" title="Pulp Fiction (1994)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5"><img src="images/movies/the-princess-bride-s.jpg" srcset="images/movies/the-princess-bride-s.jpg 300w, images/movies/the-princess-bride.jpg 600w" sizes="120px" alt="The Princess Bride (1987)" title="The Princess Bride (1987)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5"><img src="images/movies/ferris-bueller-s-day-off-s.jpg" srcset="images/movies/ferris-bueller-s-day-off-s.jpg 300w, images/movies/ferris-bueller-s-day-off.jpg 600w" sizes="120px" alt="Ferris Bueller&rsquo;s Day Off (1986)" title="Ferris Bueller&rsquo;s Day Off (1986)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5"><img src="images/movies/the-secret-life-of-walter-mitty-s.jpg" srcset="images/movies/the-secret-life-of-walter-mitty-s.jpg 300w, images/movies/the-secret-life-of-walter-mitty.jpg 600w" sizes="120px" alt="The Secret Life of Walter Mitty (2013)" title="The Secret Life of Walter Mitty (2013)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5"><img src="images/movies/mid90s-s.jpg" srcset="images/movies/mid90s-s.jpg 300w, images/movies/mid90s.jpg 600w" sizes="120px" alt="Mid90s (2018)" title="Mid90s (2018)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4.5" data-size="1"><img src="images/movies/the-social-network-s.jpg" srcset="images/movies/the-social-network-s.jpg 300w, images/movies/the-social-network.jpg 600w" sizes="120px" alt="The Social Network (2010)" title="The Social Network (2010)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/the-odyssey-s.jpg" srcset="images/movies/the-odyssey-s.jpg 300w, images/movies/the-odyssey.jpg 600w" sizes="120px" alt="The Odyssey (2026)" title="The Odyssey (2026)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/obsession-s.jpg" srcset="images/movies/obsession-s.jpg 300w, images/movies/obsession.jpg 600w" sizes="120px" alt="Obsession (2026)" title="Obsession (2026)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4"><img src="images/movies/sinners-s.jpg" srcset="images/movies/sinners-s.jpg 300w, images/movies/sinners.jpg 600w" sizes="120px" alt="Sinners (2025)" title="Sinners (2025)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/marty-supreme-s.jpg" srcset="images/movies/marty-supreme-s.jpg 300w, images/movies/marty-supreme.jpg 600w" sizes="120px" alt="Marty Supreme (2025)" title="Marty Supreme (2025)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4"><img src="images/movies/nope-s.jpg" srcset="images/movies/nope-s.jpg 300w, images/movies/nope.jpg 600w" sizes="120px" alt="Nope (2022)" title="Nope (2022)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/friendship-s.jpg" srcset="images/movies/friendship-s.jpg 300w, images/movies/friendship.jpg 600w" sizes="120px" alt="Friendship (2024)" title="Friendship (2024)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4"><img src="images/movies/call-me-by-your-name-s.jpg" srcset="images/movies/call-me-by-your-name-s.jpg 300w, images/movies/call-me-by-your-name.jpg 600w" sizes="120px" alt="Call Me by Your Name (2017)" title="Call Me by Your Name (2017)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/blackkklansman-s.jpg" srcset="images/movies/blackkklansman-s.jpg 300w, images/movies/blackkklansman.jpg 600w" sizes="120px" alt="BlacKkKlansman (2018)" title="BlacKkKlansman (2018)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/meet-the-fockers-s.jpg" srcset="images/movies/meet-the-fockers-s.jpg 300w, images/movies/meet-the-fockers.jpg 600w" sizes="120px" alt="Meet the Fockers (2004)" title="Meet the Fockers (2004)" width="300" height="450" loading="lazy" decoding="async"></li>
-              <li class="poster" data-stars="4"><img src="images/movies/the-holdovers-s.jpg" srcset="images/movies/the-holdovers-s.jpg 300w, images/movies/the-holdovers.jpg 600w" sizes="120px" alt="The Holdovers (2023)" title="The Holdovers (2023)" width="300" height="450" loading="lazy" decoding="async"></li>
+              <li class="poster" data-stars="4" data-size="2"><img src="images/movies/the-holdovers-s.jpg" srcset="images/movies/the-holdovers-s.jpg 300w, images/movies/the-holdovers.jpg 600w" sizes="120px" alt="The Holdovers (2023)" title="The Holdovers (2023)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/everything-everywhere-all-at-once-s.jpg" srcset="images/movies/everything-everywhere-all-at-once-s.jpg 300w, images/movies/everything-everywhere-all-at-once.jpg 600w" sizes="120px" alt="Everything Everywhere All at Once (2022)" title="Everything Everywhere All at Once (2022)" width="300" height="450" loading="lazy" decoding="async"></li>
               <li class="poster" data-stars="4"><img src="images/movies/juno-s.jpg" srcset="images/movies/juno-s.jpg 300w, images/movies/juno.jpg 600w" sizes="120px" alt="Juno (2007)" title="Juno (2007)" width="300" height="450" loading="lazy" decoding="async"></li>
             </ol>
@@ -390,7 +385,6 @@
       var titles = {
         about: "About — " + baseTitle,
         experience: "Experiences — " + baseTitle,
-        interests: "Interests — " + baseTitle,
         travels: "Travels — " + baseTitle,
         music: "Music — " + baseTitle,
         movies: "Movies — " + baseTitle,
@@ -402,7 +396,7 @@
       /* The view named in the URL, or "" for the home page. */
       function wanted() {
         var h = (location.hash || "").slice(1);
-        if (h === "home") h = "about";             // old links
+        if (h === "home" || h === "interests") h = "about";   // old links (Interests is part of About now)
         return ids.indexOf(h) !== -1 ? h : "";
       }
 
@@ -416,8 +410,8 @@
         });
         document.title = titles[id] || baseTitle;
         body.setAttribute("data-view", id || "home");
-        /* Every page but the home page and About: the short header. */
-        body.classList.toggle("is-sub", !!id && id !== "about");
+        /* Every page but the home page: the short header. */
+        body.classList.toggle("is-sub", !!id);
         document.dispatchEvent(new CustomEvent("viewchange", { detail: id }));
         if (moveFocus && id) {
           /* Move focus into the new view for keyboard/screen-reader users,
@@ -495,10 +489,10 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612260034"></script>
-  <script src="travels/trips.js?v=202612260034"></script>
-  <script src="travels/map.js?v=202612260034"></script>
-  <script src="music/pond.js?v=202612260034"></script>
-  <script src="movies/wall.js?v=202612260034"></script>
+  <script src="travels/places.js?v=202612260056"></script>
+  <script src="travels/trips.js?v=202612260056"></script>
+  <script src="travels/map.js?v=202612260056"></script>
+  <script src="music/pond.js?v=202612260056"></script>
+  <script src="movies/wall.js?v=202612260056"></script>
 </body>
 </html>
