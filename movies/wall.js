@@ -204,6 +204,13 @@
       p.style.gridColumn = (s[1] + 1) + " / span " + s[2];
       p.classList.toggle("poster--big", s[2] > 1);
     });
+    /* Tell each picture how wide it is shown, so a small one loads the
+       300px poster and a big one (or any on a sharp screen) the 600px one. */
+    var cell = (list.clientWidth - (n - 1) * (parseFloat(getComputedStyle(list).columnGap) || 0)) / n;
+    posters.forEach(function (p, i) {
+      var img = p.querySelector("img"), s = spots[i];
+      if (img) img.sizes = Math.ceil(cell * s[2] + (s[2] - 1) * 8) + "px";
+    });
   }
 
   document.addEventListener("viewchange", function (e) {

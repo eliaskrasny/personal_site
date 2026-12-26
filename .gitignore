@@ -1,2 +1,5 @@
 .DS_Store
 Thumbs.db
+
+# TMDB API key for scripts/ (never published)
+.tmdb-key

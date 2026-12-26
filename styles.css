@@ -1135,6 +1135,7 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
   box-shadow: 0 3px 10px rgba(30, 24, 10, 0.28);
 }
 .is-packed .poster img { height: 100%; aspect-ratio: auto; }
+.wall__note { margin: 1.1rem 0 0; font-size: 0.75rem; font-style: italic; color: var(--text-faint); }
 .poster--big img { border-radius: 4px; box-shadow: 0 6px 18px rgba(30, 24, 10, 0.32); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .poster img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
