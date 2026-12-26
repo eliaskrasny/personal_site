@@ -343,12 +343,13 @@ body[data-view="home"] .words__foot { margin-top: 1.6rem; border-top: 0; padding
 }
 /* Phones: keep the tabs on one line and the credits to one small pill. */
 @media (max-width: 30rem) {
-  /* All five tabs on one line, spread across the width; only on the
-     smallest phones does their text get a little smaller to fit. */
+  /* All six tabs on one line, spread across the width; on phones their
+     text gets a little smaller to fit (measured: the labels take 16.8 times
+     their font size, plus the gaps). */
   .tabs {
     gap: 0.25rem 0.6rem;
     justify-content: space-between;
-    font-size: min(1.1rem, calc((100vw - 7.25rem) / 14.6));
+    font-size: min(1.1rem, calc((100vw - 7.5rem) / 17.3));
   }
   /* A lighter veil on small screens: across the whole width of the screen
      (an oval would stretch on a tall, narrow screen), fading out softly
@@ -592,14 +593,6 @@ section { margin-top: 1.9rem; }
   border-top: 1px solid var(--rule);
 }
 .fave { border-bottom: 1px solid var(--rule); }
-.fave--go {                               /* a row that opens a page, like the ones that open */
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.55rem 0.1rem;
-  color: inherit;
-}
 .fave > summary {
   display: flex;
   align-items: center;
@@ -1098,14 +1091,14 @@ body.map-blend .map__msg { text-shadow: 0 0 8px var(--glow); }
 .lightbox__cap { margin: 0; color: #f3eedf; font-style: italic; text-align: center; }
 
 /* --------------------------------------------------------------------------
-   Movies I like (#movies, opened from Interests; movies/wall.js)
+   Movies I like (the Movies tab; movies/wall.js)
    -------------------------------------------------------------------------- */
 
 body[data-view="movies"] { --col: 62rem; }
 
 /* One collage of posters. The script sets the number of columns (--cols)
-   and where each poster goes; a cell is poster-shaped (2:3), and a big
-   poster covers 2 x 2 cells. */
+   and where each poster goes; a cell is poster-shaped (2:3), and a bigger
+   poster covers 2 x 2 or 3 x 3 cells. */
 .wall { container-type: inline-size; }
 .wall__posters {
   --g: clamp(0.4rem, 1.2cqw, 0.75rem);

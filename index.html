@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612252328">
+  <link rel="stylesheet" href="styles.css?v=202612252350">
 
 </head>
 
@@ -63,6 +63,7 @@
         <a href="#interests">Interests</a>
         <a href="#travels">Travels</a>
         <a href="#music">Music</a>
+        <a href="#movies">Movies</a>
         <!-- Hidden for now — restore this line and the matching <template> below to bring back the Reading & podcasts tab.
         <a href="#reading">Reading &amp; podcasts</a>
         -->
@@ -154,14 +155,11 @@
               <li>Concerts</li>
               <li>Traveling</li>
               <li>The Minute Cryptic</li>
+              <li>Movies</li>
               <li>TV</li>
               <li>Trying new food</li>
             </ul>
 
-            <!-- Opens the Movies page (#movies, below): posters of the movies I like. -->
-            <div class="faves">
-              <a class="fave fave--go go" href="#movies">Movies I like <span class="go__arrow go__arrow--in" aria-hidden="true"></span></a>
-            </div>
           </section>
 
         </div>
@@ -250,9 +248,9 @@
         </div>
 
         <!-- =============================== MOVIES ========================= -->
-        <!-- Movies I like, opened from Interests: posters in one collage, the
-             five-star ones first, then four and a half, then four (no labels).
-             movies/wall.js makes some bigger and fits them together with no
+        <!-- Movies I like: posters in one collage, the five-star ones first and
+             biggest, then four and a half, then four, smaller and smaller (no
+             labels). movies/wall.js sizes them and fits them together with no
              gaps. A poster is images/movies/<title in lowercase-with-dashes>.jpg;
              data-stars is my rating, used only for the order and sizes. -->
         <div class="view" id="movies" role="region" aria-label="Movies I like" tabindex="-1">
@@ -410,7 +408,7 @@
       function render(id, moveFocus) {
         views.forEach(function (v) { v.hidden = v.id !== id; });
         tabs.forEach(function (t) {
-          var on = t.hash === "#" + (id === "movies" ? "interests" : id);   // Movies opens from Interests
+          var on = t.hash === "#" + id;
           t.classList.toggle("is-active", on);
           if (on) { t.setAttribute("aria-current", "page"); }
           else { t.removeAttribute("aria-current"); }
@@ -494,10 +492,10 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612252328"></script>
-  <script src="travels/trips.js?v=202612252328"></script>
-  <script src="travels/map.js?v=202612252328"></script>
-  <script src="music/pond.js?v=202612252328"></script>
-  <script src="movies/wall.js?v=202612252328"></script>
+  <script src="travels/places.js?v=202612252350"></script>
+  <script src="travels/trips.js?v=202612252350"></script>
+  <script src="travels/map.js?v=202612252350"></script>
+  <script src="music/pond.js?v=202612252350"></script>
+  <script src="movies/wall.js?v=202612252350"></script>
 </body>
 </html>
