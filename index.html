@@ -35,7 +35,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=202612252137">
+  <link rel="stylesheet" href="styles.css?v=202612252247">
 
 </head>
 
@@ -151,6 +151,7 @@
               <li>The Tour de France</li>
               <li>Collecting records</li>
               <li>Listening to music</li>
+              <li>Concerts</li>
               <li>Traveling</li>
               <li>The Minute Cryptic</li>
               <li>TV</li>
@@ -162,10 +163,6 @@
               <details class="fave">
                 <summary>Movies I like <span class="fave__icon" aria-hidden="true"></span></summary>
                 <p class="fave__list">Sound of Metal, Parasite, The Perks of Being a Wallflower, The Royal Tenenbaums, 2001: A Space Odyssey, Inglourious Basterds, La Haine, The Grand Budapest Hotel</p>
-              </details>
-              <details class="fave">
-                <summary>Concerts I've been to <span class="fave__icon" aria-hidden="true"></span></summary>
-                <p class="fave__list">Mac Demarco, The Roots, Steve Lacy, Big Thief (x2), Bob Dylan, Wilco, Mt. Joy, Alex G, Thee Sinseers, Tyler the Creator, Willie Nelson, Jordana, Robert Lester Folsom</p>
               </details>
             </div>
           </section>
@@ -212,23 +209,45 @@
             </ul>
           </section>
 
-          <section class="artists" aria-labelledby="artists-title">
-            <h2 class="section-title" id="artists-title">Top artists</h2>
-            <ul class="likes artists__list">
-              <li>Alex G</li>
-              <li>Mac DeMarco</li>
-              <li>Elliott Smith</li>
-              <li>The Cure</li>
-              <li>Wilco</li>
-              <li>Big Thief</li>
-              <li>The Beatles</li>
-              <li>Fog Lake</li>
-              <li>The Velvet Underground</li>
-              <li>Dean Blunt</li>
-              <li>Labi Siffre</li>
-              <li>The Smiths</li>
-            </ul>
-          </section>
+          <!-- Under the pond: my top artists, numbered, and the concerts I've
+               been to as ticket stubs (a second stub behind = went twice). -->
+          <div class="shelf">
+            <section class="artists" aria-labelledby="artists-title">
+              <h2 class="section-title" id="artists-title">Top artists</h2>
+              <ol class="ranks">
+                <li>Alex G</li>
+                <li>Mac DeMarco</li>
+                <li>Elliott Smith</li>
+                <li>The Cure</li>
+                <li>Wilco</li>
+                <li>Big Thief</li>
+                <li>The Beatles</li>
+                <li>Fog Lake</li>
+                <li>The Velvet Underground</li>
+                <li>Dean Blunt</li>
+                <li>Labi Siffre</li>
+                <li>The Smiths</li>
+              </ol>
+            </section>
+            <section class="concerts" aria-labelledby="concerts-title">
+              <h2 class="section-title" id="concerts-title">Concerts I&rsquo;ve been to</h2>
+              <ul class="stubs">
+                <li class="stub">Mac DeMarco</li>
+                <li class="stub">The Roots</li>
+                <li class="stub">Steve Lacy</li>
+                <li class="stub stub--twice">Big Thief <span class="stub__times">&times;2<span class="visually-hidden"> (twice)</span></span></li>
+                <li class="stub">Bob Dylan</li>
+                <li class="stub">Wilco</li>
+                <li class="stub">Mt. Joy</li>
+                <li class="stub">Alex G</li>
+                <li class="stub">Thee Sinseers</li>
+                <li class="stub">Tyler, The Creator</li>
+                <li class="stub">Willie Nelson</li>
+                <li class="stub">Jordana</li>
+                <li class="stub">Robert Lester Folsom</li>
+              </ul>
+            </section>
+          </div>
 
         </div>
 
@@ -406,9 +425,9 @@
     })();
   </script>
 
-  <script src="travels/places.js?v=202612252137"></script>
-  <script src="travels/trips.js?v=202612252137"></script>
-  <script src="travels/map.js?v=202612252137"></script>
-  <script src="music/pond.js?v=202612252137"></script>
+  <script src="travels/places.js?v=202612252247"></script>
+  <script src="travels/trips.js?v=202612252247"></script>
+  <script src="travels/map.js?v=202612252247"></script>
+  <script src="music/pond.js?v=202612252247"></script>
 </body>
 </html>

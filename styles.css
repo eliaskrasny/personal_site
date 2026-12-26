@@ -1055,9 +1055,101 @@ body[data-view="music"] { --col: 58rem; }
   color: var(--text-muted);
 }
 .pond__list { margin: 0.5rem 0 0; padding-left: 1.2rem; }
-/* Top artists, under the pond: centered, like a caption. */
-.artists { max-width: 40rem; margin: 0 auto; text-align: center; }
-.artists__list { font-size: 0.95rem; font-style: italic; color: var(--text-muted); }
+/* Under the pond: top artists (numbered, like a track list) beside the
+   concerts (ticket stubs). Side by side when there's room, else stacked. */
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 3rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+@media (min-width: 46rem) {
+  .shelf { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+}
+.shelf > section { margin-top: 1.9rem; }
+
+.ranks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+  border-top: 1px solid var(--rule);
+}
+.ranks li {
+  counter-increment: rank;
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.32rem 0.1rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.ranks li::before {
+  content: counter(rank, decimal-leading-zero);
+  flex: none;
+  width: 1.4rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-faint);
+}
+
+/* A ticket stub: cream paper with a half-circle bitten out of each side
+   and a dashed tear line by the left end. */
+.stubs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+  gap: 0.6rem 0.7rem;
+  margin: 0;
+  padding: 0.15rem 0.35rem 0.35rem 0;
+  list-style: none;
+}
+.stub {
+  --bite: radial-gradient(circle 0.42rem at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+          radial-gradient(circle 0.42rem at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.75rem 0.4rem 1.65rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.stub::before,
+.stub--twice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgba(60, 52, 30, 0.34);
+  border-radius: 0.3rem;
+  background:
+    linear-gradient(to bottom, rgba(60, 52, 30, 0.38) 50%, transparent 0) 1.1rem 0.35rem / 1px 6px repeat-y,
+    rgba(253, 250, 240, 0.72);
+  background-clip: padding-box;
+  -webkit-mask: var(--bite);
+          mask: var(--bite);
+}
+/* Went twice: a second stub peeks out from behind. */
+.stub--twice::after {
+  z-index: -2;
+  background: rgba(244, 238, 222, 0.72);
+  transform: translate(0.25rem, 0.25rem);
+}
+.stub__times {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-faint);
+}
+@media (max-width: 30rem) {
+  .stub { font-size: 0.9rem; padding-left: 1.5rem; }
+  .stub::before, .stub--twice::after { background-position: 0.95rem 0.35rem, 0 0; }
+}
 
 /* The pond: wide on a computer or tablet, sized to fit the screen under
    the name and tabs; tall on a phone held upright, the full width of the
